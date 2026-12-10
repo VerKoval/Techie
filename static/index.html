@@ -69,7 +69,7 @@
   .reply-q { font-weight: 600; font-size: 21px; margin: 16px 0 10px; }
   .yn { display: flex; gap: 12px; }
   .yn button { flex: 1; font-size: 24px; font-weight: 700; padding: 16px; color: #fff; }
-  .yes { background: var(--yes); } .no { background: var(--no); }
+  .chip-btn { flex: 0 0 auto !important; background: #ece6db; color: var(--ink) !important; font-size: 20px !important; padding: 12px 22px !important; }
   .working .bubble { color: var(--soft); font-size: 19px !important; font-style: italic; }
   .dots::after { content: "…"; animation: blink 1.2s infinite; }
   @keyframes blink { 50% { opacity: .2; } }
@@ -182,7 +182,7 @@ const FRIENDLY = {
   "Web agent:save_guide": "Saving these instructions for next time", "Simplifier:start": "Writing it simply",
   "Critic:rejected": "Making it clearer", "Listener:start": "Reading your message",
 };
-const EXAMPLES = ["Why won't my TV turn on?", "How do I send a photo on WhatsApp?", "My phone is very quiet when people call"];
+const EXAMPLES = ["I want to send a photo to my friend", "Why won't my TV turn on?", "My phone is very quiet when people call"];
 
 if (location.protocol === "file:") $("file-banner").hidden = false;
 
@@ -246,25 +246,30 @@ function add(html, cls) {
   $("thread").scrollTop = $("thread").scrollHeight;
   return el;
 }
-function clearButtons() { document.querySelectorAll(".yn, .reply-q").forEach((b) => b.remove()); }
+function clearButtons() { document.querySelectorAll(".yn").forEach((b) => b.remove()); }
 
 function showReply(r) {
-  const cls = "techie" + (r.status === "escalated" ? " escalated" : r.status === "active" ? "" : " done");
+  const cls = "techie" + (r.status === "escalated" ? " escalated" : (r.status === "active" || r.status === "needs_device") ? "" : " done");
   let html = (r.status === "active" && r.step ? `<span class="step-label">Step ${r.step}</span>` : "") + esc(r.message);
   if (r.family_summary) html += `<span class="family-note">For your family: ${esc(r.family_summary)}</span>`;
   if (r.status === "active") {
-    html += `<div class="reply-q">${esc(r.question)}</div>
-      <div class="yn"><button class="yes" data-w="1">Yes</button><button class="no" data-w="0">No</button></div>`;
+    html += `<div class="reply-q">${esc(r.question)}</div>`;
     sessionId = r.session_id;
+    $("text").placeholder = "Tell me what you see… for example: I see lots of little pictures";
+  } else if (r.status === "needs_device") {
+    html += `<div class="yn"><button class="chip-btn" data-say="I don't know">I don't know</button></div>`;
+    sessionId = r.session_id;
+    $("text").placeholder = "For example: Samsung J2";
   } else {
     sessionId = "";  // the next message starts a new problem
+    $("text").placeholder = "Type here… for example: I want to send a picture to Vera";
   }
   add(html, cls);
   loadProfile();  // the agent may have remembered a new device
 }
 $("messages").addEventListener("click", (e) => {
-  const w = e.target.dataset?.w;
-  if (w !== undefined && !busy) send({ worked: w === "1", label: w === "1" ? "Yes" : "No" });
+  const say = e.target.dataset?.say;
+  if (say && !busy) send({ text: say });
 });
 
 async function send({ text = "", worked = null, label = "" }) {

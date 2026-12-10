@@ -11,6 +11,7 @@
 Every function takes an optional listener, which receives each agent event as it happens.
 """
 
+import re
 from typing import Callable
 
 from agents import Runner
@@ -57,7 +58,10 @@ async def _simplify(ctx: Ctx, retry: bool, context_note: str = "") -> str:
     step = s.plan[s.cursor]
     earlier = "\n".join(f"- {a.said} -> {a.outcome or 'no answer'}" + (f" ({a.note})" if a.note else "")
                         for a in s.attempts[-4:]) or "- this is the first step"
-    prompt = (f"Device: {s.device_name}\nHer question: {s.question}\n"
+    device = memory.device(s.user, s.device_id)
+    model = (f" (model: {device['brand']} {device['model']}; use it to describe the right buttons, "
+             "but don't say it)") if device else ""
+    prompt = (f"Device: {s.device_name}{model}\nHer question: {s.question}\n"
               f"Technical step {s.cursor + 1} of {len(s.plan)}: {step}\n"
               f"What she has done so far:\n{earlier}\n"
               + (f"{context_note}\n" if context_note else "")
@@ -93,7 +97,15 @@ async def _show_step(ctx: Ctx, retry: bool = False, context_note: str = "") -> N
     s.message = said
 
 
-async def ask(user: str, question: str, on_event: Listener = None) -> Session:
+ASK_DEVICE = (
+    "Before we start, which phone or TV is this about? If you know the name, type it here, "
+    "for example \"Samsung J2\" or \"iPhone 8\". It is often written on the back or on the box. "
+    "You can also press the + on the left. If you don't know, just type \"I don't know\"."
+)
+KIND_WORD = {"tv": "TV", "phone": "phone", "tablet": "tablet", "computer": "computer", "router": "internet box"}
+
+
+async def ask(user: str, question: str, on_event: Listener = None, skip_device_check: bool = False) -> Session:
     profile = memory.profile(user)
     s = Session(user=user, question=question)
     s.listener = on_event
@@ -105,16 +117,30 @@ async def ask(user: str, question: str, on_event: Listener = None) -> Session:
         s.save()
         return s
 
+    if not profile["devices"] and not skip_device_check:
+        # Instructions depend on her exact model, so ask first. Her answer goes to message().
+        s.status, s.message = "needs_device", ASK_DEVICE
+        s.log("Guardrail", "needs_device", "no devices saved yet; asking which device")
+        s.save()
+        return s
+
     result = await Runner.run(orchestrator, question, context=ctx, hooks=HOOKS, max_turns=10)
     plan = result.final_output_as(Plan)
-    s.device_id, s.device_name, s.kind, s.problem = plan.device_id, plan.device_name, plan.kind, plan.problem
+    s.device_id, s.kind, s.problem = plan.device_id, plan.kind, plan.problem
+    device = next((d for d in ctx.profile["devices"] if d["id"] == plan.device_id), None)
+    s.device_kind = device["kind"] if device else ""
+    # "your phone", never "your Samsung J2 phone".
+    s.device_name = f"your {KIND_WORD.get(s.device_kind, s.device_kind)}" if device else plan.device_name
     s.sources = plan.sources + ([f"saved guide {ctx.guide_used}"] if ctx.guide_used else [])
 
     safe, cut_reason = guardrails.cut_plan([p.action for p in plan.steps])
     s.plan = safe
-    s.checks = [p.check_fixed for p in plan.steps[:len(safe)]]
+    kept = plan.steps[:len(safe)]
+    s.checks = [p.check_fixed for p in kept]
+    s.expects = [p.expect_to_see for p in kept]
+    s.tests = [p.test for p in kept]
     if s.kind == "howto" and s.checks:
-        s.checks = [False] * len(s.checks)  # every how-to step asks "were you able to do that?"
+        s.checks = [False] * len(s.checks)  # how-to steps ask what she sees, not "is it fixed?"
     s.escalation_reason = cut_reason  # used if she gets to the end of the safe steps
     if cut_reason:
         s.log("Guardrail", "cut_plan", cut_reason)
@@ -169,10 +195,18 @@ async def answer(session_id: str, worked: bool, note: str = "", on_event: Listen
 
 
 async def message(session_id: str, text: str, on_event: Listener = None) -> Session | None:
-    """She typed something instead of tapping Yes / No."""
+    """She typed what she sees (or anything else). The Listener works out which screen she is on,
+    tells her, and the plan moves on, adapts, detours or stops."""
     s = _load(session_id, on_event)
     if s is None:
         return None
+    if s.status == "needs_device":
+        # Her answer to "which device is this?". The Orchestrator saves it with remember_device.
+        unknown = re.search(r"\b(don'?t|do not|dont) know|not sure|no idea\b", text, re.I)
+        question = s.question if unknown else f"{s.question}\nMy device: {text}"
+        s.status = "done"
+        s.save()
+        return await ask(s.user, question, on_event, skip_device_check=True)
     if s.status != "active":
         return await ask(s.user, text, on_event)  # the last problem is over: this is a new one
     profile = memory.profile(s.user)
@@ -183,26 +217,58 @@ async def message(session_id: str, text: str, on_event: Listener = None) -> Sess
         return s
 
     ctx = Ctx(session=s, profile=profile)
+    device = memory.device(s.user, s.device_id)
+    model = f"{device['brand']} {device['model']}" if device else s.device_name
     current = s.attempts[-1].said if s.attempts else s.plan[s.cursor]
-    r = await Runner.run(listener, f"Device: {s.device_name}\nGoal: {s.question}\n"
+    expect = s.expects[s.cursor] if s.cursor < len(s.expects) else ""
+    test = s.tests[s.cursor] if s.asks_fixed() and s.cursor < len(s.tests) else ""
+    r = await Runner.run(listener, f"Device: {model}\nGoal: {s.question}\n"
                                    f"Step she was given: {current}\n"
-                                   f"(Technical version: {s.plan[s.cursor]})\nShe typed: {text}",
+                                   f"(Technical version: {s.plan[s.cursor]})\n"
+                                   f"She should now see: {expect or 'not known'}\n"
+                                   + (f"This step is a test: {test}\n" if test else "")
+                                   + f"She typed: {text}",
                          context=ctx, hooks=HOOKS, max_turns=2)
     reading = r.final_output_as(Reading)
+    s.log("Listener", "screen", {"screen": reading.screen, "intent": reading.intent})
+    confirm = reading.confirm.strip()
+    if guardrails.check_message(confirm):  # same plain-words rule as every step
+        confirm = ""
 
     if reading.intent == "new_problem":
         s.status = "done"
-        s.log("Listener", "new_problem", text)
         s.save()
         return await ask(s.user, text, on_event)
 
-    if reading.intent in ("yes", "no"):
-        await _answer(s, profile, reading.intent == "yes", text if reading.intent == "no" else "")
+    if reading.intent in ("on_track", "fixed"):
+        await _answer(s, profile, True, "")
+    elif reading.intent in ("not_fixed", "stuck"):
+        await _answer(s, profile, False, text)
+
+    elif reading.intent == "different_place":
+        # She is somewhere else that also works (e.g. Google Photos instead of Gallery):
+        # the rest of the plan is rewritten from there, through the same safety cut.
+        if s.attempts:
+            s.attempts[-1].outcome, s.attempts[-1].note = "worked", text
+        safe, cut_reason = guardrails.cut_plan([x.strip() for x in reading.new_steps if x.strip()])
+        if not safe:
+            _escalate(s, profile, cut_reason or "we could not find safe steps from where she is")
+        else:
+            n = len(safe)
+            s.plan = s.plan[:s.cursor + 1] + safe
+            s.checks = s.checks[:s.cursor + 1] + ([False] * (n - 1) + [s.kind == "broken"])
+            s.expects = s.expects[:s.cursor + 1] + [""] * n
+            s.tests = s.tests[:s.cursor + 1] + [""] * n
+            if cut_reason:
+                s.escalation_reason = cut_reason
+            s.log("Guardrail", "replan", {"screen": reading.screen, "steps": safe})
+            s.cursor += 1
+            await _show_step(ctx, context_note=f"She is in {reading.screen}.")
 
     elif reading.intent == "lost":
         if s.attempts:
             s.attempts[-1].outcome, s.attempts[-1].note = "didnt", text
-        memory.add_note(s.user, f"Got lost on '{current}': ended up in {reading.where_she_is or 'the wrong place'}")
+        memory.add_note(s.user, f"Got lost on '{current}': ended up in {reading.screen or 'the wrong place'}")
         s.detours += 1
         detour = reading.detour_step.strip()
         why = guardrails.unsafe_reason(detour) if detour else "no safe way back was found"
@@ -210,15 +276,16 @@ async def message(session_id: str, text: str, on_event: Listener = None) -> Sess
             _escalate(s, profile, f"she got lost {s.detours} times" if not why else why)
         else:
             # Insert the detour before the step she was on, then carry on from there.
-            s.plan.insert(s.cursor, detour)
-            s.checks.insert(s.cursor, False)
-            s.log("Guardrail", "detour", {"where": reading.where_she_is, "step": detour})
-            await _show_step(Ctx(session=s, profile=profile),
-                             context_note=f"She got lost: she is in {reading.where_she_is}. "
-                                          "Start by kindly telling her where she is, then the one action.")
+            for lst, val in ((s.plan, detour), (s.checks, False), (s.expects, ""), (s.tests, "")):
+                lst.insert(s.cursor, val)
+            s.log("Guardrail", "detour", {"where": reading.screen, "step": detour})
+            await _show_step(ctx, context_note=f"She got lost: she is in {reading.screen}.")
 
     else:  # chat: answer her, and keep the same step
         s.message = (reading.reply.strip() + "\n\n" + current).strip()
+        confirm = ""
 
+    if confirm and s.message:
+        s.message = f"{confirm}\n\n{s.message}"
     s.save()
     return s

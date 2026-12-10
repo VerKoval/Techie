@@ -27,11 +27,14 @@ class Session:
     problem: str = ""
     plan: list[str] = field(default_factory=list)  # technical steps, simplest first
     checks: list[bool] = field(default_factory=list)  # per step: ask "is it fixed?" (True) or "did you do it?"
+    expects: list[str] = field(default_factory=list)  # per step: what she should see right after it
+    tests: list[str] = field(default_factory=list)  # per step: how she tests a fix ("Is there a picture now?")
+    device_kind: str = ""  # phone, tv... decides how to ask what she sees
     sources: list[str] = field(default_factory=list)
     cursor: int = 0  # index into plan of the step she is on
     tries: int = 0  # times she has been shown the current step
     attempts: list[Attempt] = field(default_factory=list)
-    status: str = "active"  # active, fixed, done, escalated
+    status: str = "active"  # active, needs_device, fixed, done, escalated
     message: str = ""  # the last thing Techie said to her
     escalation_reason: str = ""
     family_summary: str = ""  # what to tell family when it escalates
@@ -65,8 +68,13 @@ class Session:
         """What the API returns: no trace unless asked."""
         question = None
         if self.status == "active":
-            question = (f"Is {self.device_name} working now?" if self.asks_fixed()
-                        else "Were you able to do that?")
+            test = self.tests[self.cursor] if self.cursor < len(self.tests) else ""
+            if self.asks_fixed() and test:
+                question = test
+            elif self.device_kind in ("phone", "tablet", "computer"):
+                question = "Tell me what you see on the screen now."
+            else:
+                question = "Tell me what happens now. What do you see?"
         return {
             "session_id": self.id,
             "status": self.status,

@@ -54,7 +54,8 @@ SCAM = re.compile(
 JARGON = re.compile(
     r"\b(settings menu|toggle|swipe left|swipe right|interface|firmware|reboot|cache|router|wi-?fi network|"
     r"ssid|bluetooth pairing|hdmi|input source|navigate|icon|tap and hold|long[- ]press|drop-?down|tab|"
-    r"cellular|ui|app drawer|notification shade|configure|sync|update the os)\b",
+    r"cellular|ui|app drawer|notification shade|configure|sync|update the os|adapter|wall outlet|outlet|"
+    r"home screen|main screen|swipe|tap)\b",
     re.I,
 )
 
