@@ -92,6 +92,23 @@ JARGON = re.compile(
 )
 
 
+# Filler and talking down: she wants the step, not reassurance.
+FILLER = re.compile(
+    r"\b(dear|sweetie|honey|darling|love|breath(e|ing)?|gentl[ey]|relax\w*|calm(ly)?|no rush|take your time|"
+    r"don'?t (worry|panic|be afraid|be scared)|let'?s (do|try) (this|it) together|together|let us|it'?s (ok|okay|alright)|"
+    r"you('re| are) doing (so |really )?\w+|good job|well done so far|nice and (slow|easy)|slowly)\b",
+    re.I,
+)
+
+# She is asking where something is or saying she can't find it: break the step down, don't chat.
+WHERE = re.compile(
+    r"\b(where('?s| is| are| do| would| can)|which (one|button|picture)|can'?t find|cannot find|could ?n'?t find|"
+    r"don'?t see|do not see|can'?t see|not there|isn'?t there|no (such|picture|button)|"
+    r"what (is|does) .{0,25}(look like|mean)|what is (that|it|a|an|the)|how do i (find|get to)|i don'?t know (where|what|how))\b",
+    re.I,
+)
+
+
 @dataclass
 class Decision:
     action: str  # "done", "fixed", "next", "retry", "escalate"
@@ -213,7 +230,7 @@ def check_message(text: str) -> list[str]:
         problems.append(f"uses the jargon word '{m.group(0)}'; describe what she sees instead")
     if re.search(r"\b(and then|after that|next,|and also|once you'?ve)\b|,\s*then\b", text, re.I):
         problems.append("gives more than one action; give only the first one")
-    if m := re.search(r"\b(dear|sweetie|honey|darling|love|(take )?a (deep )?breath|don'?t worry|you('re| are) doing (so |really )?\w+|good job|well done so far)\b", text, re.I):
+    if m := FILLER.search(text):
         problems.append(f"talks down to her ('{m.group(0)}'); just give the step")
     if unsafe_reason(text):
         problems.append("tells her to do something unsafe")

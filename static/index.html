@@ -71,9 +71,6 @@
   form.add button { padding: 11px; font-size: 17px; font-weight: 800; }
   .save { background: var(--teal); color: #fff; flex: 1; box-shadow: 0 3px 0 var(--teal-2); }
   .cancel { background: #f3ead9; color: var(--ink); }
-  .family-box { margin-top: 28px; background: var(--coral-soft); border-radius: 20px; padding: 16px; }
-  .family-box .side-head h2::before { content: "☎ "; color: var(--coral); }
-  .family-box form { display: grid; gap: 8px; }
   .small-note { font-size: 14px; color: var(--soft); }
 
   /* ---------- chat */
@@ -187,7 +184,6 @@
   .device.k-other, .device.k-remote { border-left-color: var(--coral); }
   .k-tablet .pic, .k-tablet.pic-bg { background: #d6e8ff; } .k-tv .pic, .k-tv.pic-bg { background: #ffe9a6; }
   .k-phone .pic, .k-phone.pic-bg { background: #c8eee9; } .k-computer .pic, .k-computer.pic-bg { background: #e6dbff; }
-  .family-box { background: linear-gradient(135deg, #ffd9cf, #ffe9c2); border: 2px solid #f8c4b4; }
   header.top .title { color: var(--plum); }
   .watch { background: linear-gradient(90deg, var(--plum), #5b6fe0); }
   .watch[aria-pressed="true"] { background: linear-gradient(90deg, var(--coral), var(--plum)); }
@@ -248,15 +244,6 @@
   </form>
   <div id="devices"></div>
 
-  <div class="family-box">
-    <div class="side-head"><h2>Who to call</h2></div>
-    <form id="family-form">
-      <input id="f-name" placeholder="Name">
-      <input id="f-phone" placeholder="Phone (optional)">
-      <button type="submit" class="save" style="padding:10px;font-size:17px;font-weight:600">Save</button>
-      <span class="small-note" id="f-status"></span>
-    </form>
-  </div>
 </aside>
 
 <main>
@@ -341,7 +328,7 @@ if (location.protocol === "file:") $("file-banner").hidden = false;
 let sessionId = "";
 let busy = false;
 
-/* ---------------- devices + family */
+/* ---------------- devices */
 async function loadProfile() {
   try {
     const p = await (await fetch(`/users/${encodeURIComponent(USER)}`)).json();
@@ -350,8 +337,6 @@ async function loadProfile() {
         <div><div class="name">${esc(d.name)}</div><div class="meta">${esc(d.brand)} ${esc(d.model !== d.kind ? d.model : "")}${d.os ? " · " + esc(d.os) : ""}${d.has_manual ? " · manual ✓" : ""}</div></div>
         <button class="remove" data-id="${esc(d.id)}" title="Remove">×</button></div>`).join("")
       : `<p class="empty">No devices yet. Press + to add one, or just mention it in the chat ("my Samsung TV").</p>`;
-    if (p.family.name !== "your family") $("f-name").value = p.family.name;
-    $("f-phone").value = p.family.phone || "";
   } catch { /* the banner explains if the server is missing */ }
 }
 $("devices").onclick = async (e) => {
@@ -379,12 +364,6 @@ $("add-form").onsubmit = async (e) => {
     loadProfile();
   } catch (err) { $("d-status").textContent = "Couldn't save: " + err.message; }
   finally { $("d-save").disabled = false; }
-};
-$("family-form").onsubmit = async (e) => {
-  e.preventDefault();
-  await fetch(`/users/${encodeURIComponent(USER)}/family`, { method: "PUT", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ name: $("f-name").value.trim() || "your family", phone: $("f-phone").value.trim() }) });
-  $("f-status").textContent = "Saved."; setTimeout(() => ($("f-status").textContent = ""), 2000);
 };
 
 /* ---------------- chat */

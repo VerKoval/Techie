@@ -350,6 +350,39 @@ async def message(session_id: str, text: str, on_event: Listener = None) -> Sess
     if reading.hint:
         memory.add_note(s.user, f"Tip from her: {reading.hint}")
 
+    if reading.intent in ("chat", "on_track") and guardrails.WHERE.search(text) and not reading.described_screen:
+        # "Where is that on the screen?" / "I don't see it": she needs smaller steps to find it,
+        # starting from the screen with all the little pictures, not a chatty answer.
+        s.log("Guardrail", "stuck", {"why": "she asked where it is", "said": text})
+        reading.intent = "stuck"
+
+    LOOK = re.compile(r"^(look|check|find|search)\b", re.I)
+    SEARCH = re.compile(r"^(look|check|find|search|slide|scroll|flip|swipe|press the home|open the list|touch the .{0,30}\bapps\b|tap the .{0,30}\bapps\b)", re.I)
+    if (reading.intent == "stuck" and LOOK.match(s.plan[s.cursor]) and s.cursor + 2 < len(s.plan)
+            and SEARCH.match(s.plan[s.cursor + 1])):
+        # "I don't see Messages" on a "look on this page" step: she did look. The next step is the
+        # next place to look (the next page, the list of all of them), so move on instead of repeating.
+        s.log("Guardrail", "next place to look", {"said": text})
+        reading.intent = "on_track"
+        reading.next_step = 2
+
+    if (reading.intent == "stuck" and SEARCH.match(s.plan[s.cursor]) and not LOOK.match(s.plan[s.cursor])
+            and s.cursor + 1 < len(s.plan) and not SEARCH.match(s.plan[s.cursor + 1])):
+        # She flipped through the pages and still can't find it: the next place is the list of all
+        # of them, added once. Breaking the step down again would only restart the search.
+        device = memory.device(s.user, s.device_id) or {}
+        iphone = "apple" in (device.get("brand", "") + s.device_name).lower()
+        extra = ("Keep sliding your finger from right to left until the last page, where everything is "
+                 "in groups, and look there" if iphone else
+                 'Touch the picture with the word "Apps" under it, to see all of them, and look there')
+        if extra not in s.plan:
+            depth = s.depths[s.cursor] if s.cursor < len(s.depths) else 1
+            for lst, val in ((s.plan, extra), (s.checks, False), (s.expects, ""), (s.tests, ""), (s.depths, depth)):
+                lst.insert(s.cursor + 1, val)
+            s.log("Guardrail", "next place to look", {"step": extra})
+            reading.intent = "on_track"
+            reading.next_step = 2
+
     if reading.intent == "chat":
         reply = reading.reply.strip()
         if reply and not guardrails.check_message(reply):

@@ -374,7 +374,9 @@ You explain ONE step to an older woman who is not comfortable with technology.
 {level}
 
 Always:
-- Exactly one thing to do. Never "and then". Under 30 words. Warm and calm. "You", no pet names.
+- Exactly one thing to do. Never "and then". Under 30 words. "You", no pet names.
+- Plain and direct, like a helpful neighbour. No filler or reassurance: never "take a breath",
+  "gently", "slowly", "together", "don't worry", "take your time". Just say what to do and where.
 - Words she should look for on the screen go in quotes: the word "Share".
 - Only mention a colour or shape if the technical step says it. Otherwise name it by the word
   written under it ("the picture with the word "Gallery" under it").
@@ -437,7 +439,8 @@ An older woman could not do one step. Give 1 to 4 smaller actions that lead up t
 from where she is now, for her exact device model.
 
 - Use what she said and any hint she gave ("you need to tell me to flip through the pages").
-- When she can't find something on a phone, guide the search in the order a person would look:
+- When she asks where something is or can't find it on a phone, ALWAYS start from step 1 below,
+  even if she might already be there. Guide the search in the order a person would look:
   1. get to the screen with all the little pictures (her model's Home button, or slide up from
      the bottom on newer phones);
   2. look on that page for the word under the picture (e.g. "Gallery");
