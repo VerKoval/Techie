@@ -91,7 +91,7 @@ async def _simplify(ctx: Ctx, retry: bool, context_note: str = "") -> str:
         feedback = f"\nYour last try was: \"{draft}\"\nFix these problems: {'; '.join(problems)}\n"
     # Out of rewrites: the latest draft that passed the code checks, or failing that the plan step
     # itself (one action, already through cut_plan).
-    return passed_hard or step
+    return passed_hard or guardrails.plainify(step)
 
 
 async def _show_step(ctx: Ctx, retry: bool = False, context_note: str = "") -> None:
@@ -139,11 +139,24 @@ async def ask(user: str, question: str, on_event: Listener = None, skip_device_c
     s.sources = plan.sources + ([f"saved guide {ctx.guide_used}"] if ctx.guide_used else [])
 
     # One action per step: split "do X, then Y" in code. The last part keeps the step's check.
+    # Fixes are tried most likely / most obvious first: the model scores them, code orders them.
+    fixes = sorted(plan.fixes, key=lambda f: -f.how_likely) if plan.kind == "broken" else plan.fixes
+    s.log("Orchestrator", "fix_order", [f"{f.how_likely}: {f.name}" for f in fixes])
     steps = []
-    for p in plan.steps:
-        parts = guardrails.split_action(p.action)
-        steps += [p.model_copy(update={"action": a, "check_fixed": False, "test": "", "expect_to_see": ""})
-                  for a in parts[:-1]] + [p.model_copy(update={"action": parts[-1]})]
+    for f in fixes:
+        fix_steps = []
+        # One action per step: split "do X, then Y" in code.
+        for p in f.steps:
+            parts = guardrails.split_action(p.action)
+            fix_steps += [p.model_copy(update={"action": a, "check_fixed": False, "test": "", "expect_to_see": ""})
+                          for a in parts[:-1]] + [p.model_copy(update={"action": parts[-1]})]
+        if fix_steps and plan.kind == "broken":
+            # Only the last step of a fix asks "is it fixed?"; everything before it is getting there.
+            last = fix_steps[-1]
+            fix_steps = [x.model_copy(update={"check_fixed": False}) for x in fix_steps[:-1]] + [
+                last.model_copy(update={"check_fixed": True,
+                                        "test": last.test or f"Is {s.device_name or 'it'} working now?"})]
+        steps += fix_steps
     safe, cut_reason = guardrails.cut_plan([p.action for p in steps])
     s.plan = safe
     kept = steps[:len(safe)]

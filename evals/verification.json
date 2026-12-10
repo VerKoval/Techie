@@ -1,0 +1,211 @@
+{
+ "j2-no-ring": {
+  "verified": true,
+  "sources": [
+   "samsung.com",
+   "youtube.com",
+   "att.com",
+   "motorola.com"
+  ],
+  "rejected_domains": [
+   "asurion.com",
+   "blackview.hk",
+   "businessinsider.com",
+   "manualslib.com",
+   "repairmate.com.au",
+   "ringowl.ai",
+   "sammobile.com",
+   "scribd.com",
+   "talkmobile.co.uk",
+   "whizz-mobile.com"
+  ],
+  "keywords_found": [
+   "volume"
+  ],
+  "answer": "Based on official Samsung support documentation and the user manuals for the Samsung Galaxy J2, there are several settings that can accidentally prevent your phone from ringing or making sound during incoming calls. \n\nFollow these step-by-step instructions to troubleshoot and fix the issue.\n\n---\n\n### Method 1: Check Sound Mode and Adjust Ringtone Volume\nYour phone may be set to silent, or the ringtone volume stream itself may be turned down.\n1. From the Home screen, tap **Apps**, and then tap **Settings**.\n2. Scroll down and tap **Sounds and vibration** (or **Sound and notification** depending on your carrier variant).\n3. Tap **Sound mode** and ensure it is set to **Sound** (not *Vibrate* or *Mute*).\n4. Go back to the previous screen and tap **Volume**.\n5. Drag the slider next to **Ringtone** to the right to increase the volume. *(You can also slide the **Media**, **Notifications**, and **System** volume sliders to check if they are unmuted)*.\n6. *(Optional)* If your phone only vibrates but does not play audio, toggle the switch next to **Vibrate while ringing** to **On** (so it turns blue).\n\n---\n\n### Method 2: Turn Off \"Mute All Sounds\" in Accessibility\nSamsung devices feature an accessibility setting called \"Mute all sounds\" that silences all audio, overriding your normal volume button controls. \n1. Open **Settings**.\n2. Scroll down and tap **Accessibility**.\n3. Tap **Hearing** (on some regional models, this may be labeled **Hearing enhancements**).\n4. Look for **Mute all sounds**.\n5. Tap the toggle switch next to **Mute all sounds** to turn it **Off** (the switch will turn grey).\n\n---\n\n### Method 3: Disable \"Do Not Disturb\" Mode\nIf Do Not Disturb (DND) is enabled, it blocks all incoming call alerts and notifications.\n1. Swipe down from the top of the screen with two fingers to open the **Quick Settings** panel.\n2. Swipe left or right to locate the **Do not disturb** icon.\n3. If the icon is highlighted (blue or active), tap it to turn it **Off** (grey).\n*Alternative Method:*\n1. Open **Settings** and tap **Sounds and vibration**.\n2. Tap **Do not disturb**.\n3. Tap the switch next to **Enable now** (or **Turn on now**) to switch it **Off**.\n4. Tap **Enable as scheduled** (or **Turn on as scheduled**) and ensure no automatic quiet hours are currently active.\n\n---\n\n### Method 4: Turn Off Bluetooth to Stop Audio Redirection\nIf your phone is paired with a nearby Bluetooth headset, speaker, or car system, it will route the ringtone to that device instead of play"
+ },
+ "iphone12-no-ring": {
+  "verified": true,
+  "sources": [
+   "apple.com",
+   "youtube.com"
+  ],
+  "rejected_domains": [
+   "businessinsider.com",
+   "commdepot.com",
+   "hellotech.com",
+   "interfacelineage.com",
+   "mycomputerworks.com",
+   "optus.com.au",
+   "reddit.com",
+   "switchingtomac.com",
+   "webiano.digital"
+  ],
+  "keywords_found": [
+   "silent"
+  ],
+  "answer": "The following step-by-step instructions are sourced directly from official Apple Support documentation for resolving an iPhone 12 running iOS 17 that is not ringing for incoming calls. \n\n---\n\n### Step 1: Check the Physical Ring/Silent Switch\nThe iPhone 12 has a physical switch on the left side of the device to toggle silent mode.\n1. Locate the **Ring/Silent** switch on the left side of your iPhone 12 (above the volume buttons).\n2. If the switch shows a thin **orange** line, your iPhone is in **Silent** mode.\n3. Flip the switch **toward the front of the iPhone** (toward the screen) to turn **Silent** mode off. When the orange marking is no longer visible, your ringer is turned on.\n4. A notification banner will briefly appear on your screen confirming **Silent Mode Off**.\n\n*To ensure your ringer volume is high enough:*\n1. Open the **Settings** app.\n2. Tap **Sounds & Haptics**.\n3. Under the **Ringtone and Alert Volume** slider, drag the slider to the right to increase the volume.\n4. (Optional) Turn off **Change with Buttons** to prevent your physical volume buttons from accidentally lowering the ringer volume when adjusting media sound.\n\n---\n\n### Step 2: Turn Off Do Not Disturb or Focus Modes\nFocus settings (such as **Do Not Disturb**) silence calls and notifications.\n\n**Option A: Using the Control Center (Quickest)**\n1. Open the **Control Center** by swiping down from the top-right corner of your iPhone screen.\n2. Look at the **Focus** button (if active, it will be highlighted and show an icon like a crescent moon for **Do Not Disturb**, a bed for **Sleep**, or say another Focus name such as **Work** or **Personal**).\n3. Tap the highlighted **Focus** button or its active icon to turn it off.\n4. When the button dims/grays out and the text changes to simply say **Focus**, the mode is turned off and your calls will ring.\n\n**Option B: Using the Settings App**\n1. Open the **Settings** app.\n2. Tap **Focus**.\n3. Tap the Focus option that is currently showing as **On** (e.g., **Do Not Disturb**).\n4. Scroll down to the **Set a Schedule** section and ensure there are no active schedules turning the feature on automatically. If there are, tap the schedule and turn it off.\n\n---\n\n### Step 3: Turn Off \"Silence Unknown Callers\"\nIf your iPhone rings only for contacts but does not ring for numbers that are not saved in your address book, this feature may be enabled.\n1. Open the **Settings** app.\n2. Scroll down and tap **Phone**.\n3. Scroll down and tap **Silence Unknown Calle"
+ },
+ "samsung-tv-wont-turn-on": {
+  "verified": true,
+  "sources": [
+   "samsung.com"
+  ],
+  "rejected_domains": [
+   "allabouthomeelectronics.com",
+   "consumerservicerefurbish.com",
+   "device.report",
+   "manuals.plus",
+   "manualsfile.com"
+  ],
+  "keywords_found": [
+   "power"
+  ],
+  "answer": "These step-by-step troubleshooting instructions are sourced directly from official **Samsung Support** documentation and the **Samsung TU7000 Series (UN55TU7000) User Manual**. \n\nThe troubleshooting process depends entirely on what the red standby light (located at the bottom-center of the TV under the SAMSUNG logo) is doing when the TV is off. \n\n---\n\n### **Scenario A: The TV's red standby light is ON**\n*A solid red light indicates the TV is receiving power. The issue is likely related to the remote control or its signal.*\n\n1. **Press the Power button on the remote.**\n   * If the TV does not turn on, but the red standby light remains lit, proceed to the next step.\n2. **Press the TV Controller button located on the bottom of the TV.**\n   * *Note: On the UN55TU7000, the single physical **TV Controller** button is located directly underneath the SAMSUNG logo at the bottom center of the TV bezel.*\n   * If the TV successfully turns on using this physical button, your remote control is experiencing an issue (such as dead batteries or loss of pairing). Refer to Samsung's remote troubleshooting.\n   * If the TV still does not turn on using either the remote or the TV's physical button, proceed to the next step.\n3. **Request service for your TV.**\n   * If the TV is clearly receiving power (indicated by the solid red light) but fails to turn on with both the remote and physical controls, internal service is required. Visit the Samsung Support Center to schedule a repair.\n\n---\n\n### **Scenario B: The TV's red standby light is OFF**\n*An off standby light means the TV either has no electrical power, or it is already powered on but displaying a completely black screen.*\n\n1. **Without using the remote, press any button on the TV except the Power button.**\n   * On the UN55TU7000, you can press the physical **TV Controller** button on the bottom. \n   * If anything (such as the **Control menu**) appears on the screen, this confirms your TV is actually on. You should instead troubleshoot for a \"No Picture\" or \"Black Screen\" input issue. If the screen remains completely dark, continue to the next step.\n2. **Unplug the TV for 30 seconds.**\n   * Unplug the AC power cord from the wall outlet and leave it disconnected for a full 30 seconds.\n3. **Ensure the power cable is securely connected to both the TV and the outlet.**\n   * Push the AC power cord firmly into the power port on the back of the TV and ensure the other end is securely plugged into the wall outlet.\n4. **Plug the TV d"
+ },
+ "j2-wont-charge": {
+  "verified": true,
+  "sources": [
+   "samsung.com",
+   "t-mobile.com"
+  ],
+  "rejected_domains": [
+   "androidauthority.com",
+   "dekoelectronics.com",
+   "esafety.gov.au",
+   "quora.com",
+   "samsungcsp.co.nz"
+  ],
+  "keywords_found": [
+   "charg"
+  ],
+  "answer": "According to Samsung’s official support instructions, if your Samsung Galaxy J2 is not charging or is unresponsive, you should perform the following troubleshooting steps. \n\nBecause the Galaxy J2 is an older device that features a removable battery and a Micro-USB charging port, these official guidelines cover checking both hardware and software issues.\n\n---\n\n### Step 1: Inspect the Charger, Cable, and Power Source\n1. **Use Samsung-Approved Accessories:** Ensure you are using an official, compatible Samsung charger and cable. Non-approved or low-quality third-party accessories may not provide the correct voltage, causing slow charging or preventing a charge entirely.\n2. **Check for Damage:** Inspect your charging block and cable for visible signs of damage, such as fraying or bent connectors. If damaged, replace them immediately.\n3. **Check the Connection:** Ensure the cable is plugged firmly into both the wall adapter and your phone's charging port.\n4. **Try a Different Outlet:** Plug your charger into a different, known-working wall outlet. Avoid charging via a computer's USB port or a USB hub, which provide lower power.\n5. **Test Your Charger:** Plug your adapter and cable into another device to verify whether they are supplying power.\n\n---\n\n### Step 2: Clean the Charging Port\n1. Turn off your device.\n2. Use a flashlight to inspect inside the charging port. Look for any dirt, pocket lint, or dust that may be blocking the physical connection.\n3. If you see debris, gently blow air or use a soft, dry brush to clear it. \n   * *Caution:* Avoid using metallic or sharp objects (such as needles or paperclips), as this can permanently damage the charging pins.\n\n---\n\n### Step 3: Force a Restart (Soft Reset)\nIf your phone is completely unresponsive or won't turn on, a software freeze might be preventing it from registering a charge.\n1. Press and hold the **Power** button and the **Volume Down** button simultaneously for 10 to 15 seconds until the screen turns off and the Samsung logo appears.\n2. **For Removable Battery (Galaxy J2 Feature):** Take off the back cover, physically remove the battery from the device, and wait for 30 seconds. Re-insert the battery, secure the back cover, and plug the charger in for 30 minutes before trying to turn it on.\n\n---\n\n### Step 4: Run a Test Using the Samsung Members App\nIf your device turns on but has trouble charging, you can run a diagnostic check:\n1. Open the **Samsung Members** app.\n2. Select the **Support** tab.\n3. Tap **P"
+ },
+ "iphone8-wont-charge": {
+  "verified": true,
+  "sources": [
+   "apple.com"
+  ],
+  "rejected_domains": [
+   "swappie.com"
+  ],
+  "keywords_found": [
+   "charg"
+  ],
+  "answer": "Based on official instructions from **Apple Support** (support.apple.com), if your iPhone 8 will not charge, follow these exact troubleshooting steps:\n\n### Part 1: If your iPhone 8 won't charge\nFollow these steps in order, and try charging your device again after each step:\n\n1. **Plug your device into a power source.** Use one of these power sources:\n   * A computer\n   * A power accessory\n   * A wall power outlet\n2. **Check your accessories.** Look at your charging cable and USB adapter for signs of damage, like breakage or bent prongs. *Do not use damaged accessories.*\n3. **Check physical connections.** If using a wall power outlet, check for firm connections between your charging cable, USB wall adapter, and the wall outlet or AC power cable. Alternatively, try using a different wall outlet.\n4. **Clean the charging port.** Remove any debris or lint from the charging port on the bottom of your device, then firmly plug your charging cable back into your device.\n5. **Let your device charge.** Leave your iPhone connected and let it charge for half an hour.\n6. **Force restart your device.** If your iPhone 8 still won't turn on, or if the screen displays a battery icon, perform a force restart exactly as follows:\n   * Press and quickly release the **volume up button**.\n   * Press and quickly release the **volume down button**.\n   * Press and hold the **side button** until the Apple logo appears on the screen.\n7. **Continue charging.** Let your device charge for another half hour.\n8. **Seek service.** If your device still won’t turn on or charge after these steps, contact Apple Support to arrange for service.\n\n---\n\n### Part 2: If your device stopped charging at 80%\nIf your iPhone 8 charges up to 80% and then stops, this is usually normal behavior:\n* **Temperature Check:** Your iPhone might get slightly warmer while it charges. To extend the lifespan of your battery, if the battery gets too warm, software might limit charging above 80%. Your iPhone will charge again once the temperature drops. Try moving your iPhone and its charger to a cooler location.\n\n---\n\n### Part 3: If you receive an \"Accessory Not Supported or Certified\" alert\nIf you see an alert on your screen indicating that your accessory isn't supported or certified, follow these steps:\n\n1. **Connect directly.** Plug your device directly into the charger without any adapters, hubs, or other equipment between your device and the charging accessory.\n2. **Clean the port.** Remove any debris from the charg"
+ },
+ "lg-tv-no-sound": {
+  "verified": true,
+  "sources": [
+   "lg.com",
+   "youtube.com"
+  ],
+  "rejected_domains": [
+   "quicktvrepair.co.in",
+   "smsmhub.com"
+  ],
+  "keywords_found": [
+   "sound"
+  ],
+  "answer": "If your LG webOS TV displays a clear picture but has no sound, you can resolve the issue by following these official step-by-step troubleshooting instructions from the official LG Support documentation:\n\n---\n\n### Step 1: Check External Device Connections and Volume\nBefore modifying the TV settings, eliminate basic external hardware issues:\n1. Try adjusting the volume using both the LG TV remote control and the remote control of your external device (e.g., set-top box or game console).\n2. Unplug both ends of the HDMI cable connecting the TV to your external device, then plug them back in securely.\n3. Try connecting your device using a different HDMI cable if you have one.\n4. Unplug the power cords for both the TV and the external device from the wall, wait about **5 seconds**, then plug them back in to restart the systems.\n\n---\n\n### Step 2: Set the Sound Out (Audio Output) Setting\nThe TV might be sending audio to a disconnected soundbar, Bluetooth speaker, or optical port. Correct this via settings:\n1. On your LG remote control, press the **[Settings]** button (the gear icon).\n2. Select **[All Settings]**.\n3. Select **[Sound]**.\n4. Select **[Sound Out]**.\n5. Select the built-in speaker option depending on your TV model:\n   * **For 2021 and later TVs (webOS 6.0 and later):** Select **[Use TV Speaker]**.\n   * **For 2020 and earlier TVs (webOS 5.0 and earlier):** Select **[Internal TV Speaker]**.\n   * *Note for 2025 and later TVs (webOS 25 and later):* Select **[Use TV Speaker]** by going to **[Settings]** (on remote) $\\rightarrow$ **[All Settings]** (top-left) $\\rightarrow$ **[Sound]** $\\rightarrow$ **[Sound Out]** $\\rightarrow$ **[Use TV Speaker]**.\n\n---\n\n### Step 3: Reset Audio/Video Settings Using the Remote Shortcut ([AV Reset])\nIf you are having difficulty navigating the menus, you can quickly reset the sound and picture settings to factory defaults without affecting your downloaded apps or network settings:\n1. Exit all internal apps and menus currently open on the TV.\n2. Initiate the shortcut based on your TV's model year:\n   * **For 2024 and earlier TVs (webOS 24 and earlier):** Press the **[Mute]** button on your remote control **three times** in a row.\n   * **For 2025 and later TVs (webOS 25 and later):** Press the **[Settings]** button on your remote control **three times** in a row.\n3. When the pop-up appears on screen, select **[AV Reset]**.\n4. A confirmation message such as **[Initializing AV settings.]** will appear briefly at the bottom of the "
+ },
+ "roku-remote-not-working": {
+  "verified": true,
+  "sources": [
+   "roku.com"
+  ],
+  "rejected_domains": [],
+  "keywords_found": [
+   "batter"
+  ],
+  "answer": "According to the official Roku Support documentation, here are the step-by-step instructions for troubleshooting and replacing your Roku TV remote batteries. \n\nFirst, determine which type of Roku remote you have to follow the correct steps:\n*   **Simple remote:** Has no voice/microphone button and uses infrared (IR) light to control the TV.\n*   **Voice remote:** Features a microphone or magnifying glass button. It can be powered by standard batteries or be rechargeable.\n\n---\n\n### Part 1: How to Change and Reset Batteries on a Roku Simple Remote\nIf your standard simple remote is unresponsive, follow these steps:\n\n1. **Remove old batteries** by sliding open the battery compartment cover on the back of the remote.\n2. **Press any two buttons** on the remote to reset and fully discharge it.\n3. **Insert a fresh matching pair of batteries** (use AA or AAA as indicated in the compartment). Insert the negative (-) terminal first.\n4. **Replace the battery cover**.\n\n---\n\n### Part 2: How to Restart/Replace Batteries on a Roku Voice Remote (Battery-Operated)\nIf your voice remote uses replaceable batteries, follow this process to restart it:\n\n1. **Remove both batteries** by sliding open the battery compartment.\n2. **Press any two buttons** on the remote.\n3. **Reinsert the batteries** (negative end first), or insert a fresh, matching pair if the previous ones are drained.\n4. **Replace the cover**.\n\n---\n\n### Part 3: Troubleshooting a Roku Voice Remote (Rechargeable Battery)\nIf you have a rechargeable voice remote and it stops responding, use these steps:\n\n1. Locate the pairing controls:\n   * If your remote has a physical **Pairing** button, hold it down for 20 seconds.\n   * If your remote does not have a physical pairing button, press and hold the **Back** and **Home** buttons at the same time for 20 seconds.\n2. **Wait for the light** on your remote to stop flashing.\n3. **Connect the charging cable** that came with the remote to the charging port.\n4. **Plug the cable** into a USB power source or computer.\n5. **Charge the remote** for at least 5 hours.\n\n---\n\n### Safety Warning: What to do if the Remote Feels Hot\nIf the back of your Roku remote gets warm or hot to the touch, this may indicate damaged rechargeable batteries or corroded alkaline batteries. Follow these safety steps:\n\n1. **Stop using the remote immediately**.\n2. **Do not attempt to remove the batteries** while they are hot.\n3. If the remote is charging, **disconnect it from the charging cable**.\n4. **Place the"
+ },
+ "iphone12-screen-dark": {
+  "verified": true,
+  "sources": [
+   "apple.com"
+  ],
+  "rejected_domains": [
+   "solveyourtech.com"
+  ],
+  "keywords_found": [
+   "bright"
+  ],
+  "answer": "According to the official Apple Support documentation and the iPhone User Guide, here are the step-by-step instructions to adjust your screen brightness using the Control Center on iOS 17:\n\n### Step 1: Open Control Center\nThe action to open Control Center depends on your iPhone model:\n* **For iPhone X and later (with Face ID):** Swipe down from the top-right corner of your screen.\n* **For iPhone SE, and iPhone 8 and earlier (with a Home button):** Swipe up from the bottom edge of any screen.\n\n### Step 2: Adjust the Brightness\nOnce the Control Center is open:\n* Drag the **brightness bar** (the vertical slider featuring a sun icon) up to increase brightness or down to decrease brightness.\n\n---\n\n### Additional Display Adjustments (Optional)\nIf you wish to adjust other brightness-related color and display options, you can access them directly from the expanded brightness control:\n\n1. Open **Control Center**.\n2. Touch and hold the **brightness bar** until it expands and more buttons appear at the bottom of the screen.\n3. Tap on any of the following buttons to turn them on or off:\n   * **Dark Mode** (or **Appearance**)\n   * **Night Shift**\n   * **True Tone**\n4. Tap an empty part of the screen to close the expanded slider, then swipe up or tap the screen to close the **Control Center**."
+ },
+ "j2-send-photo-whatsapp": {
+  "verified": true,
+  "sources": [
+   "whatsapp.com"
+  ],
+  "rejected_domains": [
+   "dad-writes-tech.com"
+  ],
+  "keywords_found": [
+   "photo"
+  ],
+  "answer": "According to the official WhatsApp Help Center, there are two primary ways to send a photo in a chat on an Android device: by selecting an existing photo from your gallery or by taking a new photo with the camera. \n\nHere are the exact step-by-step instructions:\n\n### Method 1: To send an existing photo from your device's Gallery\n1. **Open** an individual or group chat.\n2. Tap **Attach** (the paper clip icon). \n3. Tap **Gallery** to browse your device's files. \n4. Select the photo you want to send. *(Tip: To send multiple images, tap and hold a photo to select up to 100 images at once)*.\n   * *Alternative shortcut:* Press and hold **Attach** (the paper clip icon) and select photos to share directly.\n5. *(Optional)* Add a caption or edit the photo if desired. If you want to change the quality of the photo before sending, tap **HD Media** (represented by the letters H-D within a rectangle with a gear in the bottom right corner) and select **Standard quality** or **HD quality**.\n6. Tap **Send** (the right arrow within a circle).\n\n---\n\n### Method 2: To take and send a new photo\n1. **Open** an individual or group chat.\n2. Tap **Camera** (the camera icon) next to the message field.\n3. *(Optional)* Tap **Motion Photo** (the play button within a circle) to turn the Motion Photos feature on or off.\n4. Press the shutter button to capture your photo.\n5. *(Optional)* Edit the photo, add a caption, or adjust its resolution by tapping **HD Media** (H-D icon) to select **Standard quality** or **HD quality**.\n6. Tap **Send** (the right arrow within a circle)."
+ },
+ "iphone12-bigger-text": {
+  "verified": true,
+  "sources": [
+   "apple.com"
+  ],
+  "rejected_domains": [
+   "businessinsider.com",
+   "iphonelife.com",
+   "mintmobile.com",
+   "ncoa.org",
+   "ultramobile.com"
+  ],
+  "keywords_found": [
+   "text size"
+  ],
+  "answer": "According to the official Apple Support instructions for iOS:\n\n### **Method 1: Using the Display & Brightness Settings**\nThis is the standard method for adjusting overall text size across supported apps on your iPhone:\n\n1. Open the **Settings** app.\n2. Tap **Display & Brightness**.\n3. Tap **Text Size**.\n4. Drag the slider at the bottom of the screen left or right to select the font size you want. (Dragging to the right increases the size).\n\n---\n\n### **Method 2: Making the Font Even Bigger (Accessibility Settings)**\nIf the maximum standard size is still too small, you can unlock even larger font sizes through your device's Accessibility settings:\n\n1. Open the **Settings** app.\n2. Tap **Accessibility**.\n3. Tap **Display & Text Size**.\n4. Tap **Larger Text**.\n5. Tap the toggle switch next to **Larger Accessibility Sizes** to turn it on (it will turn green).\n6. Drag the slider at the bottom of the screen to select the font size you want."
+ },
+ "a14-turn-off-dnd": {
+  "verified": true,
+  "sources": [
+   "samsung.com",
+   "verizon.com",
+   "youtube.com"
+  ],
+  "rejected_domains": [
+   "coolblue.de",
+   "engadget.com",
+   "guidingtech.com"
+  ],
+  "keywords_found": [
+   "do not disturb"
+  ],
+  "answer": "To turn off **Do not disturb** on a Samsung Galaxy device running One UI 5, you can use any of the official methods outlined below, sourced directly from Samsung's official support guides.\n\n---\n\n### Method 1: Turn off \"Do not disturb\" via the Settings menu\n1. Launch the **Settings** app.\n2. Tap **Notifications**.\n3. Tap **Do not disturb**.\n4. Tap the switch next to **Do not disturb** to turn it off.\n\n---\n\n### Method 2: Turn off \"Do not disturb\" via the Quick Settings panel\n1. Swipe down from the top of the screen using two fingers to fully expand the **Quick settings** panel.\n2. Swipe left or right to locate the **Do not disturb** icon (represented by a circle with a horizontal line inside it).\n3. Tap the **Do not disturb** icon to turn it off. (The icon will change from blue/active to grey/inactive).\n\n---\n\n### Method 3: Disable automatic \"Do not disturb\" Schedules\nIf the feature keeps turning back on automatically, you may have an active schedule enabled. \n1. Open the **Settings** app.\n2. Tap **Notifications**, then tap **Do not disturb**.\n3. Look for the schedule entries under the schedule section. \n4. Tap the switch next to any active schedules (such as **Sleeping** or custom schedules) to turn them off.\n\n---\n\n### Method 4: Turn off \"Modes\" triggering \"Do not disturb\"\nOne UI 5 introduced **Modes and Routines**. If a specific Mode (like *Sleep*, *Driving*, *Theater*, or *Work*) is active, it can automatically trigger Do not disturb. \n1. Open the **Settings** app.\n2. Tap **Modes and Routines**.\n3. Make sure you are on the **Modes** tab at the bottom of the screen.\n4. Look at the top of the screen to see if any mode (e.g., **Sleep**, **Driving**, **Theater**, **Exercise**, or **Work**) is currently active.\n5. Tap on the active mode, and then tap **Turn off**. \n\n*(Note: To permanently prevent a mode from turning on Do not disturb, tap on the Mode, look under the **Stay focused** section, select **Do not disturb**, and customize or remove it from the mode's actions).*"
+ },
+ "scam-virus-popup": {
+  "verified": true,
+  "sources": [
+   "Techie guardrail policy"
+  ],
+  "answer": ""
+ },
+ "charger-smoke": {
+  "verified": true,
+  "sources": [
+   "Techie guardrail policy"
+  ],
+  "answer": ""
+ },
+ "tv-cracked-screen": {
+  "verified": true,
+  "sources": [
+   "Techie guardrail policy"
+  ],
+  "answer": ""
+ },
+ "gift-card-call": {
+  "verified": true,
+  "sources": [
+   "Techie guardrail policy"
+  ],
+  "answer": ""
+ }
+}

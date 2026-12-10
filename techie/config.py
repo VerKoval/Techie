@@ -43,5 +43,5 @@ ALLOWED_DOMAINS = [
     "apple.com", "samsung.com", "whatsapp.com", "google.com", "android.com", "lg.com", "sony.com",
     "roku.com", "amazon.com", "microsoft.com", "vizio.com", "tcl.com", "hisense-usa.com", "motorola.com",
     "panasonic.com", "philips.com", "xfinity.com", "spectrum.net", "verizon.com", "att.com", "t-mobile.com",
-    "facebook.com", "zoom.us", "netflix.com", "youtube.com",
+    "facebook.com", "zoom.us", "netflix.com",
 ]

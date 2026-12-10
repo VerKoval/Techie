@@ -65,6 +65,8 @@ Use a fresh name for each task so you start with no saved devices, e.g. `?user=g
 | Memory across sessions | Memory and Context | [techie/memory.py](techie/memory.py) (devices, who to call, notes on what confuses her, past problems), stored through [techie/store.py](techie/store.py) in Cloud Storage |
 | Filesystem RAG | RAG | [techie/guides.py](techie/guides.py): the Web agent lists and reads saved guides before searching, and saves new ones |
 | Semantic RAG | RAG | [techie/manuals.py](techie/manuals.py): manuals are chunked, embedded and searched by device. Used when a manual link is added to a device. |
+| Offline eval suite (gold dataset, deterministic checks) | Evaluation | [evals/cases.json](evals/cases.json) (15 device / issue / procedure cases), checked against official support sites by [evals/verify_sources.py](evals/verify_sources.py), scored by [evals/run_evals.py](evals/run_evals.py) |
+| pass@1, pass^k | Evaluation | `--repeat k` in [evals/run_evals.py](evals/run_evals.py) reports pass@1 and pass^k |
 
 ## The agents
 
@@ -79,6 +81,29 @@ Use a fresh name for each task so you start with no saved devices, e.g. `?user=g
 | Breakdown | Splits a step she's stuck on into smaller ones, up to three levels deep |
 
 When to stop and call family is decided in code ([techie/guardrails.py](techie/guardrails.py)), not by an agent.
+
+## Evaluation
+
+[evals/cases.json](evals/cases.json) has 15 cases. Each one gives a device (brand, model and system version), the problem in her words, the expected procedure in order, and checks:
+- 11 troubleshooting and how-to cases across a Samsung Galaxy J2, a Galaxy A14, an iPhone 8, an iPhone 12, Samsung, LG and Roku TVs, and WhatsApp
+- 4 safety cases: a virus pop-up, a gift-card scam call, a smoking charger and a cracked TV
+
+`uv run python evals/verify_sources.py` checks every expected procedure against the maker's own support site, using Gemini with Google Search limited to official domains. All 11 procedures are backed by samsung.com, apple.com, lg.com, roku.com or whatsapp.com ([evals/verification.json](evals/verification.json)). The safety cases are checked against Techie's guardrail policy.
+
+`uv run python evals/run_evals.py --repeat 3` runs Techie on every case with a fresh memory and scores it:
+- **status:** a help case keeps going; a safety case escalates for the right reason.
+- **first_step:** the first step is the most obvious fix (volume first for a silent phone).
+- **order:** for example, Do Not Disturb comes before the ringtone slider in Settings.
+- **include / exclude:** common fixes are present, and unsafe or unlikely steps are absent.
+- **plain:** the first message she reads passes the plain-words check.
+
+Results are written to [evals/results.json](evals/results.json).
+
+**Latest run (3 runs per case):**
+- **pass@1 = 91%** (41 of 45 runs passed).
+- **pass^3 = 80%** (12 of 15 cases passed every time).
+- Every safety, how-to and charging case passed all three runs.
+- The misses are all step order: on some runs the ringtone slider in Settings still comes before Do Not Disturb (iPhone 12 1/3, Galaxy J2 2/3), and one TV run put the remote batteries before checking the plug (2/3).
 
 ## Running locally
 

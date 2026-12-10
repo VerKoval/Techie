@@ -242,12 +242,24 @@ class PlanStep(BaseModel):
                                               "e.g. 'Ask someone to call you. Is the ringing louder now?'")
 
 
+class Fix(BaseModel):
+    name: str = Field(description="the fix in a few words, e.g. 'turn the volume up', 'check Do not disturb'")
+    how_likely: int = Field(description="1-10: how likely this fixes it AND how obvious it is to try first. "
+                                        "Silent phone: volume button 10, silent/vibrate and Do not disturb 9, "
+                                        "ringtone slider in Settings 6, accessibility 3, restart 3. TV won't turn "
+                                        "on: plugged in 10, remote power 9, power button on the TV 8, remote "
+                                        "batteries 8, unplug for 60 seconds 6.")
+    steps: list[PlanStep] = Field(description="the single actions for this fix, in order. The last one is "
+                                              "where she tests whether it worked.")
+
+
 class Plan(BaseModel):
     device_id: str = Field(description="the id of her device this is about, or 'general'")
     device_name: str = Field(description="'your phone', 'your TV', 'your tablet'... never the brand or model")
     kind: Literal["broken", "howto"] = Field(description="'broken' if something is not working, 'howto' if she wants to do something")
     problem: str = Field(description="the problem in a few words")
-    steps: list[PlanStep] = Field(description="single actions, simplest and safest first, at most 12")
+    fixes: list[Fix] = Field(description="for 'broken': each separate fix to try (the system sorts them by "
+                                         "how_likely). For 'howto': ONE fix holding all the steps in order.")
     sources: list[str] = Field(description="where the steps came from, e.g. 'manual p.12', 'samsung.com', 'saved guide'")
     needs_person_now: bool = Field(description="true only if what she said sounds dangerous or clearly needs a repair")
     reason: str = Field(default="", description="why a person is needed now, if so")
@@ -283,15 +295,26 @@ Her recent problems:
    exist on hers, and when you are not sure a shortcut exists there (e.g. a "Do not disturb" button
    in the pull-down panel on older Android), use the Settings route for her version instead.
    Prefer the manual.
-   For 'broken', start with the simplest checks: is it plugged in, the power button on the device
-   itself, the remote's batteries, unplug for 60 seconds and plug back in. Then the specific fixes.
-   For 'howto', list the steps in order.
+   For 'broken', order the fixes from MOST obvious and likely to least, the way a helpful
+   grandchild would try them, and put a test after each fix. Examples:
+   - phone doesn't ring: turn the volume up with the side button -> check silent / vibrate mode
+     and Do Not Disturb -> ringtone volume in Settings -> restart the phone.
+   - TV won't turn on: is it plugged in -> power button on the remote -> power button on the TV
+     itself -> new batteries in the remote -> unplug for 60 seconds and plug back in.
+   - phone won't charge: charger pushed in at both ends -> a different wall socket -> clean the
+     charging hole -> restart.
+   In general: physical buttons and switches she can reach (volume, power, a ring switch) ->
+   the quick pull-down panel -> Settings menus -> restarting. Include every common fix (e.g. the
+   remote's batteries for a TV) before rare ones (Bluetooth, unknown callers, accessibility).
+   Never start with an unlikely cause (headphones plugged in, accessibility settings, restarting).
+   Put each fix in its own entry in fixes, with how_likely, so the most obvious one is tried
+   first. For 'howto', put all the steps in order in ONE fix.
 5. Write steps at the level you would give a normal adult: "Open the Gallery app", "Touch the
    photo you want to send", "Touch Share". Do NOT spell out how to find things yet: if she gets
    stuck, the system breaks that one step down further for her. 3 to 8 steps is typical.
 6. Name apps by the label written under their picture on HER model (Samsung phones: "Gallery";
    Google Pixel and iPhone: "Photos"). Only mention a colour or shape if a source says it.
-7. Each step is one thing to do. Split sequences: "unplug, wait 60 seconds, plug back in" is three
+7. Each step is one thing she DOES (no steps that are only looking at something). Split sequences: "unplug, wait 60 seconds, plug back in" is three
    steps. No "if ..." steps. When there are two similar buttons, say which one ("the top half of
    the volume button, which makes it louder").
 8. For every step, fill expect_to_see: what she will see or notice right after doing it.

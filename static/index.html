@@ -5,93 +5,118 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Techie</title>
 <style>
-  :root { --ink: #1d1d1f; --soft: #64646a; --bg: #faf7f2; --card: #fff; --line: #e6dfd4;
-          --yes: #1f7a3a; --no: #a3312a; --accent: #2456a6; --her: #dfeafc; --side: #f3eee6;
+  :root { --ink: #1c2430; --soft: #5f6b7a; --bg: #f6f3ee; --card: #ffffff; --line: #e7e1d7;
+          --accent: #1f6f6b; --accent-2: #2f8f88; --accent-soft: #e3f1ef; --her: #e6eefb; --side: #fbf9f5;
+          --warn: #b4472f; --warn-soft: #fdf0eb; --ok: #2c7a4b; --ok-soft: #ecf7f0;
+          --shadow: 0 1px 2px rgba(28,36,48,.06), 0 6px 20px rgba(28,36,48,.06);
           --panel-w: min(46vw, 640px); }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body { margin: 0; background: var(--bg); color: var(--ink);
-         font: 21px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-         display: grid; grid-template-columns: 280px 1fr; }
-  body.panel-open { grid-template-columns: 280px 1fr var(--panel-w); }
-  button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; }
+         font: 21px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+         display: grid; grid-template-columns: 300px 1fr; }
+  body.panel-open { grid-template-columns: 300px 1fr var(--panel-w); }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 14px; transition: transform .08s, box-shadow .15s, background .15s; }
+  button:active { transform: translateY(1px); }
   button:disabled { opacity: .5; cursor: default; }
-  input, select { font: inherit; font-size: 18px; padding: 10px 12px; border: 2px solid var(--line);
-                  border-radius: 10px; width: 100%; background: #fff; }
-  input:focus, select:focus, textarea:focus { outline: 3px solid #b9cdf0; border-color: var(--accent); }
+  input, select { font: inherit; font-size: 18px; padding: 11px 13px; border: 1.5px solid var(--line);
+                  border-radius: 12px; width: 100%; background: #fff; color: var(--ink); }
+  input:focus, select:focus, textarea:focus { outline: 3px solid #bfe0dc; border-color: var(--accent); }
   [hidden] { display: none !important; }
 
-  /* ---------- sidebar: devices + who to call */
-  aside { background: var(--side); border-right: 1px solid var(--line); padding: 22px 18px; overflow-y: auto; }
-  .brand { font-size: 30px; font-weight: 700; margin: 0 0 2px; }
-  .tag { color: var(--soft); font-size: 16px; margin: 0 0 24px; }
-  .side-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; }
-  .side-head h2 { font-size: 17px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); margin: 0; }
-  .plus { width: 40px; height: 40px; font-size: 26px; line-height: 1; background: var(--accent); color: #fff; }
-  .device { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
-            display: flex; gap: 10px; align-items: flex-start; }
-  .device .icon { font-size: 26px; line-height: 1.1; }
-  .device .name { font-weight: 600; font-size: 18px; }
-  .device .meta { color: var(--soft); font-size: 15px; }
-  .device .remove { margin-left: auto; background: none; color: var(--soft); font-size: 20px; padding: 0 4px; }
-  .empty { color: var(--soft); font-size: 16px; margin-bottom: 10px; }
-  form.add { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px;
-             display: grid; gap: 8px; }
-  form.add label { font-size: 15px; color: var(--soft); }
+  /* ---------- sidebar */
+  aside { background: var(--side); border-right: 1px solid var(--line); padding: 26px 20px; overflow-y: auto; }
+  .brand { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; }
+  .logo { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+          display: grid; place-items: center; box-shadow: var(--shadow); }
+  .brand-name { font-size: 30px; font-weight: 700; letter-spacing: -.01em; }
+  .tag { color: var(--soft); font-size: 16px; margin: 2px 0 28px; }
+  .side-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; }
+  .side-head h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .09em; color: var(--soft); margin: 0; font-weight: 700; }
+  .plus { width: 40px; height: 40px; font-size: 26px; line-height: 1; background: var(--accent); color: #fff; box-shadow: var(--shadow); }
+  .plus:hover { background: var(--accent-2); }
+  .device { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px 12px 12px 10px; margin-bottom: 12px;
+            display: flex; gap: 12px; align-items: center; box-shadow: var(--shadow); }
+  .device .pic { flex: 0 0 64px; height: 64px; border-radius: 14px; background: var(--accent-soft); display: grid; place-items: center; }
+  .device .pic svg { width: 46px; height: 46px; }
+  .device .name { font-weight: 650; font-size: 18px; line-height: 1.25; }
+  .device .meta { color: var(--soft); font-size: 14px; line-height: 1.35; margin-top: 2px; }
+  .device .remove { margin-left: auto; align-self: flex-start; background: none; color: #a3abb5; font-size: 22px; padding: 0 4px; }
+  .device .remove:hover { color: var(--warn); }
+  .empty { color: var(--soft); font-size: 16px; margin-bottom: 12px; background: var(--card); border: 1.5px dashed var(--line);
+           border-radius: 16px; padding: 14px; }
+  form.add { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 14px;
+             display: grid; gap: 10px; box-shadow: var(--shadow); }
+  form.add label { font-size: 14px; color: var(--soft); display: grid; gap: 4px; }
   form.add .row { display: flex; gap: 8px; }
-  form.add button { padding: 10px; font-size: 17px; font-weight: 600; }
+  form.add button { padding: 11px; font-size: 17px; font-weight: 600; }
   .save { background: var(--accent); color: #fff; flex: 1; }
-  .cancel { background: #ece6db; color: var(--ink); }
-  .family-box { margin-top: 26px; }
+  .save:hover { background: var(--accent-2); }
+  .cancel { background: #efe9df; color: var(--ink); }
+  .family-box { margin-top: 30px; }
   .family-box form { display: grid; gap: 8px; }
   .small-note { font-size: 14px; color: var(--soft); }
 
   /* ---------- chat */
   main { display: flex; flex-direction: column; height: 100vh; min-width: 0; }
-  header.top { display: flex; justify-content: flex-end; padding: 12px 20px 0; }
-  .watch { background: #fff; border: 1px solid var(--line); color: var(--ink); font-size: 16px; padding: 8px 14px; }
-  .watch[aria-pressed="true"] { background: var(--ink); color: #fff; }
-  #thread { flex: 1; overflow-y: auto; padding: 10px 24px 24px; }
-  .wrap { max-width: 760px; margin: 0 auto; }
-  .hello { color: var(--soft); text-align: center; margin: 40px 0 20px; }
-  .examples { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .example { background: #fff; border: 1px solid var(--line); padding: 10px 14px; font-size: 17px; }
-  .msg { display: flex; margin: 16px 0; }
-  .msg .bubble { padding: 16px 20px; border-radius: 18px; max-width: 88%; white-space: pre-wrap; }
+  header.top { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--line);
+               background: rgba(246,243,238,.85); backdrop-filter: blur(6px); }
+  header.top .title { font-size: 17px; color: var(--soft); }
+  .watch { background: var(--card); border: 1px solid var(--line); color: var(--ink); font-size: 15px; padding: 8px 14px; box-shadow: var(--shadow); }
+  .watch[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  #thread { flex: 1; overflow-y: auto; padding: 10px 24px 30px; }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  .hero { text-align: center; margin: 44px auto 22px; }
+  .hero .devices-row { display: flex; justify-content: center; gap: 18px; margin-bottom: 18px; }
+  .hero .devices-row span { width: 78px; height: 78px; border-radius: 22px; background: var(--card); box-shadow: var(--shadow);
+                            display: grid; place-items: center; }
+  .hero .devices-row svg { width: 52px; height: 52px; }
+  .hero h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .hero p { color: var(--soft); margin: 0 auto; max-width: 520px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
+  .example { background: var(--card); border: 1px solid var(--line); padding: 11px 16px; font-size: 17px; box-shadow: var(--shadow); }
+  .example:hover { border-color: var(--accent); color: var(--accent); }
+  .msg { display: flex; gap: 12px; margin: 18px 0; align-items: flex-end; }
+  .msg .bubble { padding: 16px 20px; border-radius: 22px; max-width: 86%; white-space: pre-wrap; }
   .msg.her { justify-content: flex-end; }
-  .msg.her .bubble { background: var(--her); border-bottom-right-radius: 6px; }
-  .msg.techie .bubble { background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 6px;
-                        font-size: 25px; line-height: 1.4; }
-  .msg.techie.escalated .bubble { background: #fdf1ec; border-color: #efc4b8; }
-  .msg.techie.done .bubble { background: #eff9f1; border-color: #b8dcc3; }
-  .step-label { display: block; font-size: 15px; color: var(--soft); margin-bottom: 4px; }
-  .family-note { display: block; font-size: 16px; color: var(--soft); margin-top: 12px; line-height: 1.4; }
-  .reply-q { font-weight: 600; font-size: 21px; margin: 16px 0 10px; }
-  .yn { display: flex; gap: 12px; }
-  .yn button { flex: 1; font-size: 24px; font-weight: 700; padding: 16px; color: #fff; }
-  .chip-btn { flex: 0 0 auto !important; background: #ece6db; color: var(--ink) !important; font-size: 20px !important; padding: 12px 22px !important; }
+  .msg.her .bubble { background: var(--her); border-bottom-right-radius: 8px; }
+  .avatar { flex: 0 0 40px; height: 40px; border-radius: 13px; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            display: grid; place-items: center; box-shadow: var(--shadow); }
+  .msg.techie .bubble { background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 8px;
+                        font-size: 25px; line-height: 1.42; box-shadow: var(--shadow); }
+  .msg.techie.escalated .bubble { background: var(--warn-soft); border-color: #f1c9bc; }
+  .msg.techie.done .bubble { background: var(--ok-soft); border-color: #bfe0ca; }
+  .step-label { display: inline-block; font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+                color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 3px 12px; margin-bottom: 10px; }
+  .family-note { display: block; font-size: 16px; color: var(--soft); margin-top: 14px; line-height: 1.45;
+                 border-top: 1px solid rgba(0,0,0,.07); padding-top: 12px; }
+  .reply-q { display: flex; gap: 10px; align-items: center; font-weight: 600; font-size: 20px; margin: 16px 0 2px; color: var(--accent);
+             background: var(--accent-soft); border-radius: 14px; padding: 10px 14px; }
+  .yn { display: flex; gap: 12px; margin-top: 12px; }
+  .chip-btn { background: #efe9df; color: var(--ink); font-size: 19px; padding: 11px 20px; }
   .working .bubble { color: var(--soft); font-size: 19px !important; font-style: italic; }
   .dots::after { content: "…"; animation: blink 1.2s infinite; }
   @keyframes blink { 50% { opacity: .2; } }
-  .error .bubble { background: #fff3f2 !important; color: var(--no); font-size: 18px !important; }
+  .error .bubble { background: #fff3f2 !important; color: var(--warn); font-size: 18px !important; }
 
-  form.composer { border-top: 1px solid var(--line); background: #fff; padding: 14px 24px; }
-  form.composer .wrap { display: flex; gap: 10px; }
-  form.composer textarea { flex: 1; font: inherit; padding: 14px; border: 2px solid var(--line); border-radius: 14px;
-                           resize: none; height: 64px; }
-  form.composer button { background: var(--accent); color: #fff; font-weight: 700; padding: 0 26px; font-size: 21px; }
+  form.composer { border-top: 1px solid var(--line); background: var(--side); padding: 16px 24px 20px; }
+  form.composer .wrap { display: flex; gap: 12px; }
+  form.composer textarea { flex: 1; font: inherit; padding: 15px 18px; border: 1.5px solid var(--line); border-radius: 18px;
+                           resize: none; height: 66px; background: #fff; box-shadow: var(--shadow); }
+  form.composer button { background: var(--accent); color: #fff; font-weight: 700; padding: 0 28px; font-size: 21px; box-shadow: var(--shadow); }
+  form.composer button:hover { background: var(--accent-2); }
 
-  /* ---------- agents panel (one live column per agent, like receipts) */
+  /* ---------- agents panel (one live column per agent) */
   #panel { border-left: 1px solid var(--line); background: #fbfaf8; height: 100vh; display: flex; flex-direction: column;
            font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; }
-  #panel .ph { font: 600 13px system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #8b8680;
-               padding: 16px 16px 8px; display: flex; justify-content: space-between; }
+  #panel .ph { font: 700 13px "Segoe UI", system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8b8680;
+               padding: 18px 16px 8px; display: flex; justify-content: space-between; }
   .legend { padding: 0 16px 10px; font-family: system-ui, sans-serif; color: #8b8680; display: flex; gap: 10px; flex-wrap: wrap; }
   .legend i { font-style: normal; }
   #lanes { flex: 1; overflow: auto; display: flex; gap: 10px; padding: 0 16px 16px; align-items: flex-start; }
-  .lane { min-width: 220px; flex: 1; background: #fff; border: 1px solid #ebe6de; border-radius: 10px; }
+  .lane { min-width: 220px; flex: 1; background: #fff; border: 1px solid #ebe6de; border-radius: 14px; box-shadow: var(--shadow); }
   .lane header { position: sticky; top: 0; background: #fff; padding: 10px 12px 8px; border-bottom: 1px solid #f0ebe3;
-                 border-radius: 10px 10px 0 0; font-family: system-ui, sans-serif; }
+                 border-radius: 14px 14px 0 0; font-family: system-ui, sans-serif; }
   .lane header b { font-size: 14px; }
   .lane header .role { color: #8b8680; font-size: 12px; }
   .lane header .dot { float: right; width: 9px; height: 9px; border-radius: 50%; background: #ccc; margin-top: 5px; }
@@ -104,15 +129,14 @@
   .ev.start { border-color: #b8afa3; } .ev.tool { border-color: #f1c35c; } .ev.done { border-color: #4fbf7f; }
   .ev.good { border-color: #4fbf7f; } .ev.bad { border-color: #e0786c; } .ev.guard { border-color: #8a63d2; }
   .ev.long { cursor: pointer; }
-  .turn-divider { width: 100%; }
   .hint { color: #8b8680; font-family: system-ui, sans-serif; padding: 8px 16px; }
   .banner { background: #fff3cd; border-bottom: 1px solid #e9d48a; padding: 12px 20px; font-size: 17px; }
 </style>
 </head>
 <body>
 <aside>
-  <p class="brand">Techie</p>
-  <p class="tag">One small step at a time.</p>
+  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18h3"/><path d="M12 12.6c-1.7-1.2-3-2.2-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.4-1.3 2.4-3 3.6z" fill="#fff" stroke="none"/></svg></span><span class="brand-name">Techie</span></div>
+  <p class="tag">Patient help with your phone and TV, one small step at a time.</p>
 
   <div class="side-head"><h2>Devices</h2><button class="plus" id="add-btn" title="Add a device" aria-label="Add a device">+</button></div>
   <form class="add" id="add-form" hidden>
@@ -148,10 +172,14 @@
   <div class="banner" id="file-banner" hidden>
     This page needs the Techie server. Start it, then open <b>http://localhost:8000</b> instead of the file.
   </div>
-  <header class="top"><button class="watch" id="watch" aria-pressed="false">◉ See the helpers at work</button></header>
+  <header class="top"><span class="title" id="title">Ask me anything about your devices</span><button class="watch" id="watch" aria-pressed="false">◉ See the helpers at work</button></header>
   <div id="thread"><div class="wrap" id="messages">
-    <p class="hello">Hello! Tell me what's going on with your phone, TV or computer, in your own words.</p>
-    <div class="examples" id="examples"></div>
+    <div class="hero" id="hero">
+      <div class="devices-row" id="hero-devices"></div>
+      <h1>Hello! How can I help?</h1>
+      <p>Tell me what's going on with your phone, TV or computer, in your own words. We'll go one small step at a time.</p>
+      <div class="examples" id="examples"></div>
+    </div>
   </div></div>
   <form class="composer" id="composer"><div class="wrap">
     <textarea id="text" placeholder="Type here… for example: I want to send a picture to Vera"></textarea>
@@ -169,7 +197,20 @@
 const USER = new URLSearchParams(location.search).get("user") || "grandma";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const ICON = { phone: "📱", tv: "📺", tablet: "📱", computer: "💻", router: "📶", remote: "🎛️", other: "🔌" };
+// Drawn device pictures: no image files, no product photos.
+const S = (body) => `<svg viewBox="0 0 64 64" fill="none" stroke="#1f6f6b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const DEVICE_SVG = {
+  phone: S(`<rect x="19" y="5" width="26" height="54" rx="6" fill="#fff"/><rect x="23" y="12" width="18" height="34" rx="2" fill="#cfe8e4" stroke="none"/><path d="M29 9h6"/><circle cx="32" cy="52" r="2.6"/>`),
+  tablet: S(`<rect x="10" y="9" width="44" height="46" rx="6" fill="#fff"/><rect x="15" y="14" width="34" height="33" rx="2" fill="#cfe8e4" stroke="none"/><circle cx="32" cy="51" r="1.8"/>`),
+  tv: S(`<rect x="6" y="11" width="52" height="33" rx="3" fill="#fff"/><rect x="10" y="15" width="44" height="25" rx="1.5" fill="#cfe8e4" stroke="none"/><path d="M24 53l8-9 8 9M20 53h24"/>`),
+  computer: S(`<rect x="12" y="13" width="40" height="27" rx="3" fill="#fff"/><rect x="16" y="17" width="32" height="19" rx="1.5" fill="#cfe8e4" stroke="none"/><path d="M6 46h52l-4 6H10z" fill="#fff"/>`),
+  router: S(`<rect x="10" y="36" width="44" height="14" rx="4" fill="#fff"/><circle cx="19" cy="43" r="1.6" fill="#1f6f6b"/><circle cx="26" cy="43" r="1.6" fill="#1f6f6b"/><path d="M40 36V24M48 36V22"/><path d="M27 21a10 10 0 0 1 10 0M23 16a17 17 0 0 1 18 0"/>`),
+  remote: S(`<rect x="24" y="5" width="16" height="54" rx="7" fill="#fff"/><circle cx="32" cy="15" r="3.5" fill="#cfe8e4"/><path d="M28.5 27h7M28.5 34h7M28.5 41h7"/>`),
+  other: S(`<path d="M22 12v12M42 12v12" /><rect x="16" y="24" width="32" height="14" rx="4" fill="#fff"/><path d="M32 38v8a8 8 0 0 1-8 8"/>`),
+};
+const deviceSvg = (kind) => DEVICE_SVG[kind] || DEVICE_SVG.other;
+const AVATAR = `<div class="avatar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18h3"/><path d="M12 12.6c-1.7-1.2-3-2.2-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.4-1.3 2.4-3 3.6z" fill="#fff" stroke="none"/></svg></div>`;
+document.getElementById("hero-devices").innerHTML = ["phone", "tv", "tablet", "computer"].map((k) => `<span>${deviceSvg(k)}</span>`).join("");
 const ROLE = {
   "Orchestrator": "routes the question, plans the steps", "Manual agent": "reads her device manuals",
   "Web agent": "official help pages + saved guides", "Simplifier": "one plain step at a time",
@@ -195,7 +236,7 @@ async function loadProfile() {
   try {
     const p = await (await fetch(`/users/${encodeURIComponent(USER)}`)).json();
     $("devices").innerHTML = p.devices.length ? p.devices.map((d) => `
-      <div class="device"><span class="icon">${ICON[d.kind] || "🔌"}</span>
+      <div class="device"><span class="pic">${deviceSvg(d.kind)}</span>
         <div><div class="name">${esc(d.name)}</div><div class="meta">${esc(d.brand)} ${esc(d.model !== d.kind ? d.model : "")}${d.os ? " · " + esc(d.os) : ""}${d.has_manual ? " · manual ✓" : ""}</div></div>
         <button class="remove" data-id="${esc(d.id)}" title="Remove">×</button></div>`).join("")
       : `<p class="empty">No devices yet. Press + to add one, or just mention it in the chat ("my Samsung TV").</p>`;
@@ -243,7 +284,7 @@ $("examples").onclick = (e) => { if (e.target.classList.contains("example")) sen
 function add(html, cls) {
   const el = document.createElement("div");
   el.className = "msg " + cls;
-  el.innerHTML = `<div class="bubble">${html}</div>`;
+  el.innerHTML = (cls.startsWith("techie") ? AVATAR : "") + `<div class="bubble">${html}</div>`;
   $("messages").appendChild(el);
   $("thread").scrollTop = $("thread").scrollHeight;
   return el;
@@ -255,7 +296,7 @@ function showReply(r) {
   let html = (r.status === "active" && r.step ? `<span class="step-label">Step ${r.step}</span>` : "") + esc(r.message);
   if (r.family_summary) html += `<span class="family-note">For your family: ${esc(r.family_summary)}</span>`;
   if (r.status === "active") {
-    html += `<div class="reply-q">${esc(r.question)}</div>`;
+    html += `<div class="reply-q">💬 ${esc(r.question)}</div>`;
     sessionId = r.session_id;
     $("text").placeholder = "Tell me what you see… for example: I see lots of little pictures";
   } else if (r.status === "needs_device") {
@@ -278,7 +319,7 @@ async function send({ text = "", worked = null, label = "" }) {
   if (busy) return;
   if (!text && worked === null) return;
   busy = true; $("send").disabled = true;
-  document.querySelector(".hello")?.remove(); $("examples").innerHTML = "";
+  $("hero")?.remove();
   clearButtons();
   add(esc(label || text), "her");
   const working = add(`<span class="dots">Thinking</span>`, "techie working");

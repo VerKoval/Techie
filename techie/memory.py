@@ -31,6 +31,9 @@ def _save(p: dict) -> None:
 
 def add_device(user: str, name: str, kind: str, brand: str, model: str, os: str = "") -> dict:
     p = profile(user)
+    brand, model = brand.strip(), model.strip()
+    if model.lower().startswith(brand.lower() + " "):  # "Samsung" + "Samsung NU7100" -> "NU7100"
+        model = model[len(brand) + 1:].strip()
     device_id = store.slug(f"{brand} {model}")
     old = next((d for d in p["devices"] if d["id"] == device_id), {})
     device = {"id": device_id, "name": name, "kind": kind.lower(), "brand": brand, "model": model,

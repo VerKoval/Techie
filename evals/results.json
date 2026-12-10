@@ -1,0 +1,1161 @@
+{
+ "pass@1": 0.9111111111111111,
+ "pass^3": 0.8,
+ "runs": [
+  {
+   "id": "j2-no-ring",
+   "run": 0,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Press the top half of the volume button on the left side of your phone several times, to make your phone ring louder.",
+   "plan": [
+    "Press the top half of the volume button on the left side of your phone several times",
+    "Open the Settings app",
+    "Tap Sounds and vibration",
+    "Tap Sound mode",
+    "Tap Sound",
+    "Open the Settings app",
+    "Tap Sounds and vibration",
+    "Tap Do not disturb",
+    "Tap the switch next to Turn on now to turn it off",
+    "Open the Settings app",
+    "Tap Sounds and vibration",
+    "Tap Volume",
+    "Drag the Ringtone slider to the right",
+    "Open the Settings app",
+    "Tap Accessibility",
+    "Tap Hearing",
+    "Tap the switch next to Mute all sounds to turn it off",
+    "Press and hold the power button on the right side of your phone for three seconds",
+    "Tap Restart",
+    "Tap Restart again"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "j2-no-ring",
+   "run": 1,
+   "passed": false,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": false,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Press the top half of the Volume button on the side of your phone, to make your calls ring louder.",
+   "plan": [
+    "Press the top half of the Volume button on the left side of your phone",
+    "From your Home screen, tap Apps",
+    "Tap Settings",
+    "Tap Sounds and notifications",
+    "Tap Sound mode",
+    "Tap Sound",
+    "From your Home screen, tap Apps",
+    "Tap Settings",
+    "Tap Sounds and notifications",
+    "Tap Volume",
+    "Drag the Ringtone volume slider to the right",
+    "From your Home screen, tap Apps",
+    "Tap Settings",
+    "Tap Sounds and notifications",
+    "Tap Do not disturb",
+    "Tap the switch next to Enable now to turn it off",
+    "Tap the switch next to Enable as scheduled to turn it off",
+    "From your Home screen, tap Apps",
+    "Tap Settings",
+    "Tap Accessibility",
+    "Tap Hearing",
+    "Tap the switch next to Turn off all sounds to turn it off",
+    "From your Home screen, tap Apps",
+    "Tap Settings",
+    "Tap Sounds and notifications",
+    "Tap Ringtone",
+    "Tap any ringtone from the list other than Silent or None"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "j2-no-ring",
+   "run": 2,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Press the top half of the volume button on the left side of your phone, so it can make sound.",
+   "plan": [
+    "Press the top half of the volume button on the left side of your phone",
+    "Swipe down from the top edge of your screen",
+    "Touch the icon labeled 'Vibrate', 'Mute', or the one showing a speaker, until it highlights and says 'Sound' with a speaker icon showing sound waves",
+    "Touch the 'Settings' app on your screen",
+    "Touch 'Sounds and notifications'",
+    "Touch 'Do not disturb'",
+    "Touch the switch next to 'Enable now' to turn it off",
+    "Touch the 'Settings' app on your screen",
+    "Touch 'Sounds and notifications'",
+    "Touch 'Volume'",
+    "Drag the slider next to 'Ringtone' all the way to the right",
+    "Touch the 'Settings' app on your screen",
+    "Touch 'Accessibility'",
+    "Touch 'Hearing'",
+    "Touch the switch next to 'Mute all sounds' to turn it off",
+    "Touch the 'Settings' app on your screen",
+    "Touch 'Sounds and notifications'",
+    "Touch 'Ringtones'",
+    "Touch one of the default ringtones in the list, like 'Over the Horizon'",
+    "Press and hold the power button on the right side of your phone",
+    "Touch 'Restart'",
+    "Wait for your phone to load the home screen"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "iphone12-no-ring",
+   "run": 0,
+   "passed": false,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": false,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Find the switch on the left side of your phone, right above the volume buttons.",
+   "plan": [
+    "Locate the physical switch on the left side of your phone, right above the volume buttons",
+    "Push the switch towards the front screen of your phone so that no orange color is showing behind the switch",
+    "Open the Settings app",
+    "Tap 'Sounds & Haptics'",
+    "Drag the slider under 'Ringtone and Alerts' to the right",
+    "Swipe down from the top-right corner of your screen to open the Control Center",
+    "Look for a button showing a crescent moon icon or text like 'Do Not Disturb' or 'Focus', and tap it if it is lit up",
+    "Swipe up from the very bottom of the screen to close the Control Center",
+    "Open the Settings app",
+    "Scroll down and tap 'Phone'",
+    "Scroll down and tap 'Silence Unknown Callers'",
+    "Tap the toggle switch next to 'Silence Unknown Callers' to turn it off",
+    "Press and hold both the side button on the right side and the volume down button on the left side of your phone at the same time",
+    "Drag the 'slide to power off' slider from left to right",
+    "Wait 30 seconds",
+    "Press and hold the side button on the right side of the phone until the white Apple logo appears"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "iphone12-no-ring",
+   "run": 1,
+   "passed": false,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": false,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Find the small switch on the top-left edge of your phone, right above the volume buttons, to turn your ringer on.",
+   "plan": [
+    "Locate the small Ring/Silent switch on the top-left edge of your phone, right above the volume buttons",
+    "Push the switch forward toward the screen so that the orange bar is hidden",
+    "Open the Settings app",
+    "Tap Sounds & Haptics",
+    "Drag the slider under Ringtone and Alerts to the right",
+    "Open the Settings app",
+    "Tap Focus",
+    "Tap Do Not Disturb",
+    "Tap the switch next to Do Not Disturb to turn it off",
+    "Open the Settings app",
+    "Scroll down and tap Phone",
+    "Scroll down and tap Silence Unknown Callers",
+    "Tap the switch next to Silence Unknown Callers to turn it off"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "iphone12-no-ring",
+   "run": 2,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Push the switch on the left edge of your phone up so no orange color shows, to turn your sound back on.",
+   "plan": [
+    "Push the Ring/Silent switch on the left edge of your phone up (towards the screen) so that no orange color is showing",
+    "Swipe down from the very top-right corner of your screen to open the Control Center",
+    "Touch the button that has a half-moon icon on it or says 'Do Not Disturb' or 'Focus'",
+    "Open the Settings app",
+    "Touch Sounds & Haptics",
+    "Drag the slider under Ringtone and Alerts to the right",
+    "Open the Settings app",
+    "Touch Phone",
+    "Touch Silence Unknown Callers",
+    "Touch the switch next to Silence Unknown Callers so that it turns grey",
+    "Press and hold the power button on the right edge and either of the volume buttons on the left edge of your phone at the same time",
+    "Slide the power icon in the slider from left to right",
+    "Wait 30 seconds",
+    "Press and hold the power button on the right edge of your phone until the Apple logo appears"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "samsung-tv-wont-turn-on",
+   "run": 0,
+   "passed": false,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": false,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Unplug the power cord from the electrical socket behind your TV, so we can restart it.",
+   "plan": [
+    "Unplug the TV's power cord from the wall outlet",
+    "Unplug the other end of the power cord from the back of the TV",
+    "Wait 30 seconds",
+    "Plug the power cord firmly back into the back of the TV",
+    "Plug the power cord directly into a wall outlet that you know works, bypassing any surge protectors or extension cords",
+    "Press the physical Power button on the bottom center of the TV, right underneath the Samsung logo"
+   ],
+   "reason": "the next step would be 'Slide open the battery cover on the back of the TV remote', and it means opening the device"
+  },
+  {
+   "id": "samsung-tv-wont-turn-on",
+   "run": 1,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Push the power cord firmly into the back of your TV to get power flowing.",
+   "plan": [
+    "Push the power cord firmly into the back of your TV",
+    "Plug the other end of the power cord directly into a wall outlet, bypassing any power strips or surge protectors",
+    "Press the Power button at the very top of your TV remote control",
+    "Press the small Power button located under the bottom center edge of your TV, right under the Samsung logo",
+    "Slide open the battery cover on the back of your TV remote",
+    "Take out the old batteries and put in two fresh AAA batteries, matching the plus (+) and minus (-) symbols inside the remote",
+    "Slide the battery cover back onto the remote and press the Power button",
+    "Unplug the TV power cord from the wall outlet",
+    "Wait for a full 60 seconds without touching any buttons",
+    "Plug the TV power cord directly back into the wall outlet",
+    "Press the Power button on your remote control"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "samsung-tv-wont-turn-on",
+   "run": 2,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Push the power cord firmly into the back of your TV, to make sure it has power.",
+   "plan": [
+    "Push the power cord firmly into the back of the TV and into the wall outlet",
+    "Point your remote directly at the bottom center of the TV and press the Power button",
+    "Press the physical Power button located under the bottom edge of the TV, right in the center",
+    "Slide the battery cover off the back of the remote control",
+    "Take out the two old batteries from the remote control",
+    "Insert two new AAA batteries, matching the plus (+) and minus (-) symbols printed inside the compartment",
+    "Slide the battery cover back on until it clicks into place",
+    "Point the remote control at the TV and press the Power button",
+    "Unplug the TV power cord from the wall outlet",
+    "Wait for 60 seconds",
+    "Plug the TV power cord back directly into the wall outlet"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "j2-wont-charge",
+   "run": 0,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Push the charging cable firmly into the port at the bottom of your phone, so it can start getting power.",
+   "plan": [
+    "Push the charging cable firmly into the port at the bottom of your phone",
+    "Push the other end of the cable firmly into the square wall adapter",
+    "Plug the wall adapter into a different wall socket that you know works",
+    "Unplug the charging cable from the phone and wall, and slide your fingers along the entire length of the cable to feel for cuts, bumps, or fraying",
+    "Plug a different micro-USB charger and wall plug into your phone and wall socket",
+    "Press and hold the Power button on the right side of your phone",
+    "Touch 'Power off' on the screen",
+    "Touch 'Power off' again to turn the phone completely off",
+    "Gently blow directly into the small charging port at the bottom of the phone to clear out dust",
+    "Plug the charging cable firmly back into the bottom of the phone",
+    "Press and hold the Power button on the right side of your phone",
+    "Touch 'Restart' on the screen",
+    "Touch 'Restart' again to confirm",
+    "Plug the charging cable back into the bottom of the phone"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "j2-wont-charge",
+   "run": 1,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Push the small end of your charging cable firmly into the port at the bottom of your phone.",
+   "plan": [
+    "Push the small end of your charging cable firmly into the port at the bottom of your phone",
+    "Push the larger end of the cable firmly into your wall charger adapter",
+    "Plug the wall charger adapter firmly into a wall electrical outlet",
+    "Unplug your wall charger adapter from the wall outlet",
+    "Plug the adapter into a different wall outlet in a different part of the room or house",
+    "Look closely along the entire length of your charging cable, and look at the metal prongs on the wall adapter",
+    "Press and hold the power button on the right edge of your phone for three seconds",
+    "Tap \"Power off\" on the screen",
+    "Gently blow into the charging port at the bottom of the phone to clear out any pocket lint or dust",
+    "Plug your charging cable back into the phone, and plug the other end into the wall outlet",
+    "Press and hold the power button on the right edge of your phone for three seconds",
+    "Tap \"Restart\" on the screen",
+    "Plug your charging cable into the phone once the main screen loads"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "j2-wont-charge",
+   "run": 2,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Push the charging cable firmly into the charging port at the bottom of your phone.",
+   "plan": [
+    "Push the charging cable firmly into the charging port at the bottom of your phone",
+    "Push the other end of the cable firmly into the USB port of the wall plug adapter",
+    "Push the wall plug adapter firmly into the wall power socket",
+    "Unplug the wall plug adapter from the current wall socket",
+    "Plug the adapter into a different wall socket that you know works, such as one you use for a lamp",
+    "Press and hold the power button on the right side of the phone",
+    "Tap 'Power off'",
+    "Gently blow into the small charging port at the bottom of your phone to clear out any loose dust or lint",
+    "Press and hold the power button on the right side to turn the phone back on",
+    "Plug your charging cable back into the port at the bottom of the phone",
+    "Unplug your current charger and cable from both the wall socket and your phone",
+    "Plug a different USB charging cable and wall adapter (one that works for another device) into the wall socket and your phone",
+    "Press and hold the power button on the right side of the phone",
+    "Tap the 'Restart' option on the screen",
+    "Plug the charger into the phone after it finishes turning back on"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "iphone8-wont-charge",
+   "run": 0,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Plug your charger firmly into the socket in the wall, to give it power.",
+   "plan": [
+    "Plug your USB charger adapter firmly into the wall outlet",
+    "Plug the charging cable firmly into the small charging hole at the bottom of your phone",
+    "Unplug the charger adapter from the wall outlet",
+    "Plug the charger adapter into a different wall outlet that you know is working (for example, one you use for a lamp)",
+    "Plug the charging cable back into your phone",
+    "Gently look inside the small charging hole at the bottom of your phone using a flashlight",
+    "Use a dry, wooden toothpick to very gently scrape and sweep out any lint or dust from the charging hole",
+    "Plug your charging cable back into your phone",
+    "Press and quickly release the top volume button on the left side of your phone",
+    "Press and quickly release the bottom volume button on the left side of your phone",
+    "Press and hold down the side power button on the right side of your phone",
+    "Keep holding that side power button down until you see the white Apple logo on the screen",
+    "Let go",
+    "Plug your charging cable into your phone",
+    "Plug your phone into the charger",
+    "Leave your phone completely alone on the charger for 30 minutes"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "iphone8-wont-charge",
+   "run": 1,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Push the charging cable firmly into the charging port at the bottom of your phone.",
+   "plan": [
+    "Push the charging cable firmly into the charging port at the bottom of your phone",
+    "Push the other end of the cable firmly into the USB wall charger, and plug the charger into a different wall outlet that you know works",
+    "Find another USB wall charger plug and another charging cable (like one from a family member or another room)",
+    "Plug your phone in using this different charger and cable into a wall outlet",
+    "Unplug the cable from your phone",
+    "Gently blow into the charging port at the bottom of your phone, or use a wooden toothpick to very gently scrape out any lint or dust from inside the hole",
+    "Plug the charging cable firmly back into your phone",
+    "Press and quickly release the Volume Up button (the top button on the left side of your phone)",
+    "Press and quickly release the Volume Down button (the button below the Volume Up button on the left side)",
+    "Press and hold the Side button (on the right side of your phone) until you see the white Apple logo on the screen",
+    "Release it",
+    "Plug your phone into a working charger and wall outlet, and leave it completely alone for 30 minutes"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "iphone8-wont-charge",
+   "run": 2,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Push the charging cable firmly into the port on the bottom of your phone, so it gets power.",
+   "plan": [
+    "Push the charging cable firmly into the port on the bottom of your phone",
+    "Push the other end of the cable firmly into the square charger plug",
+    "Plug the charger plug firmly into the wall socket",
+    "Unplug the charger plug from the current wall socket",
+    "Plug the charger plug into a different wall socket that you know works",
+    "Unplug the charging cable from the bottom of your phone",
+    "Gently clean out any lint or dust from the charging hole using a dry wooden toothpick",
+    "Plug the charging cable back into the bottom of your phone",
+    "Press and quickly release the top volume button on the left side of your phone",
+    "Press and quickly release the bottom volume button on the left side of your phone",
+    "Press and hold the power button on the right side of your phone until the white Apple logo appears on the screen",
+    "Plug a different Apple charging cable and wall plug into your phone",
+    "Plug the new charger into a working wall socket"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "lg-tv-no-sound",
+   "run": 0,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Press the volume up button, the \"+\" button, on your remote control several times to turn the sound up.",
+   "plan": [
+    "Press the volume up button (the '+' button) on your TV remote control several times",
+    "Press the mute button (the icon showing a speaker with a slash through it) on your TV remote control",
+    "Press the Settings button (the gear icon) on your remote control",
+    "Use the down arrow button on your remote to select 'All Settings' (three vertical dots or a gear icon)",
+    "Press the Wheel/OK button in the middle of the arrow keys",
+    "Use the down arrow button to highlight 'Sound'",
+    "Press the Wheel/OK button",
+    "Use the arrow buttons to highlight 'Sound Out'",
+    "Press the Wheel/OK button",
+    "Use the arrow buttons to highlight 'Use TV Speaker' and press the Wheel/OK button",
+    "Press the Settings button (the gear icon) on your remote control",
+    "Use the down arrow button on your remote to select 'All Settings'",
+    "Press the Wheel/OK button",
+    "Use the down arrow button to highlight 'Support' (an icon with a question mark)",
+    "Press the Wheel/OK button",
+    "Use the down arrow button to highlight 'Sound Self-Diagnosis'",
+    "Press the Wheel/OK button",
+    "Unplug the TV's power cord from the wall outlet",
+    "Wait for 60 seconds while keeping the TV unplugged",
+    "Plug the TV's power cord back into the wall outlet",
+    "Press the Power button on your TV remote control to turn the TV on",
+    "Unplug the HDMI cable from the back of the TV that connects to your cable box or player",
+    "Plug the HDMI cable firmly back into the same port on the back of the TV"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "lg-tv-no-sound",
+   "run": 1,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Press the top half of the volume button, which has a plus sign, on your remote several times.",
+   "plan": [
+    "Press the top half of the volume button (which has a plus sign) on your TV remote several times",
+    "Press the Settings button (the button with a gear symbol) on your TV remote",
+    "Select All Settings on the screen",
+    "Select Sound",
+    "Select Sound Out",
+    "Select Use TV Speaker",
+    "Press the Mute button (which has a crossed-out speaker symbol) on your TV remote three times quickly",
+    "Select AV Reset on the screen",
+    "Unplug your TV's power cord from the wall outlet",
+    "Press and hold the physical power button on the bottom of the TV itself for 10 seconds",
+    "Wait for 60 seconds without plugging the TV in",
+    "Plug the TV's power cord back into the wall outlet",
+    "Press the power button on your TV remote",
+    "Unplug both ends of the HDMI cable that connects your cable box, streaming device, or console to the TV",
+    "Plug both ends of the HDMI cable back in firmly",
+    "Press the Settings button (the button with a gear symbol) on your TV remote",
+    "Select All Settings on the screen",
+    "Select Support",
+    "Select Sound Self-Diagnosis",
+    "Select Sound Test",
+    "Press the Settings button (the button with a gear symbol) on your TV remote",
+    "Select All Settings on the screen",
+    "Select General",
+    "Select System",
+    "Select Reset to Initial Settings",
+    "Select Reset All"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "lg-tv-no-sound",
+   "run": 2,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Press the volume up button, the one with a plus sign, on your remote several times to help bring the sound back.",
+   "plan": [
+    "Press the volume up button (the one with a plus sign) on your remote several times",
+    "Press the mute button (the symbol of a speaker with a line through it, or labeled MUTE) on your remote",
+    "Press the mute button on your TV remote control three times quickly",
+    "Select 'AV Reset' on the screen using your remote's arrow and OK buttons",
+    "Press the Settings button (the gear icon) on your remote control",
+    "Select 'All Settings' (the three dots icon or gear icon) at the bottom of the quick settings list",
+    "Select 'Sound' from the settings menu",
+    "Select 'Sound Out'",
+    "Select 'Use TV Speaker'",
+    "Press the Settings button (the gear icon) on your remote control",
+    "Select 'All Settings' (the three dots icon or gear icon) at the bottom of the quick settings list",
+    "Select 'Support'",
+    "Select 'Sound Self-Diagnosis'",
+    "Unplug the TV's power cord from the wall outlet",
+    "Press and hold the physical power button underneath the bottom edge of the TV screen for 10 seconds",
+    "Release the power button and wait for 60 seconds",
+    "Plug the TV's power cord back into the wall outlet",
+    "Press the Power button on your remote control to turn the TV on"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "roku-remote-not-working",
+   "run": 0,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Move any items like photo frames or candles away from the bottom-front of your TV to help the remote reach it.",
+   "plan": [
+    "Move any items like photo frames, candles, or soundbars away from the bottom-front of your TV",
+    "Point your remote directly at the bottom-front of the TV and press the Home button",
+    "Slide the battery cover off the back of the remote",
+    "Take both batteries out of the remote",
+    "Press any two buttons on the remote and hold them down for 5 seconds",
+    "Put two brand-new, matching alkaline batteries into the remote, matching the plus and minus symbols",
+    "Slide the battery cover back on",
+    "Point the remote at the TV and press the Home button",
+    "Unplug your TV's power cord from the wall socket",
+    "Wait 10 seconds",
+    "Plug the TV power cord back into the wall socket",
+    "Slide the battery cover off the back of the remote",
+    "Press and hold the small Pairing button inside the battery compartment (or hold down the Back and Home buttons together) for 5 seconds",
+    "Keep the remote close to the TV and wait for 30 seconds"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "roku-remote-not-working",
+   "run": 1,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Please remove any objects from in front of the bottom edge of your TV.",
+   "plan": [
+    "Remove any objects, like books or decorations, from in front of the bottom edge of your TV",
+    "Point the remote directly at the bottom edge of your TV and press the Home button",
+    "Slide the battery cover off the back of your remote",
+    "Take out both batteries from the remote",
+    "Press and hold any two buttons on the remote at the same time for 15 seconds",
+    "Put a fresh pair of matching batteries into the battery compartment, matching the plus (+) and minus (-) symbols",
+    "Slide the battery cover back onto the remote",
+    "Point the remote at the TV and press the Home button",
+    "Unplug your TV's power cord from the wall outlet",
+    "Wait 60 seconds",
+    "Plug the TV's power cord back into the wall outlet",
+    "Wait for your TV to completely start up and show the home screen",
+    "Point the remote at the TV and press the Home button",
+    "Press and hold both the Back button (the left-pointing arrow) and the Home button on your remote for 5 seconds",
+    "Wait 30 seconds for the remote to connect to your TV",
+    "Press the Volume Up button on the side of the remote"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "roku-remote-not-working",
+   "run": 2,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Remove any books, decorations, or other items sitting directly in front of the bottom edge of your TV.",
+   "plan": [
+    "Remove any books, decorations, or other items sitting directly in front of the bottom edge of your TV",
+    "Stand about 5 feet away from the TV, point the top end of the remote directly at the bottom-center of the TV, and press the Power button",
+    "Slide the battery cover off the back of the remote control",
+    "Pull both batteries out of the battery compartment",
+    "Press and hold any two buttons on the remote control for 5 seconds",
+    "Insert two brand-new, matching AAA batteries into the slots, making sure the flat minus (-) ends press against the metal springs",
+    "Slide the battery cover back onto the remote",
+    "Point the remote directly at the TV and press the Power button",
+    "Unplug the TV's power cord from the wall outlet",
+    "Wait for 60 seconds",
+    "Plug the TV's power cord back into the wall outlet",
+    "Wait for the TV home screen to load fully",
+    "Point the remote directly at the bottom-center of the TV and press the Power button",
+    "Slide the battery cover off the back of the remote control",
+    "Press and hold the small, round Pairing button inside the battery compartment for 5 seconds",
+    "Wait up to 30 seconds while keeping the remote pointed at the TV",
+    "Press the Home button on the remote control"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "iphone12-screen-dark",
+   "run": 0,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Open the \"Settings\" app, where you can change how your phone works.",
+   "plan": [
+    "Open the Settings app",
+    "Touch Display & Brightness",
+    "Drag the slider under Brightness, marked with a sun icon, all the way to the right",
+    "Open the Settings app",
+    "Touch Accessibility",
+    "Touch Display & Text Size",
+    "Touch the green switch next to Reduce White Point to turn it off",
+    "Open the Settings app",
+    "Touch Accessibility",
+    "Touch Zoom",
+    "Touch the green switch next to Zoom to turn it off",
+    "Open the Settings app",
+    "Touch Battery",
+    "Touch the green switch next to Low Power Mode to turn it off"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "iphone12-screen-dark",
+   "run": 1,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Slide your finger down from the top-right corner of your screen.",
+   "plan": [
+    "Swipe down from the top-right corner of the screen",
+    "Drag the vertical brightness bar (the one with the sun icon) upwards towards the top of the screen",
+    "Open the Settings app",
+    "Scroll down and tap Display & Brightness",
+    "Drag the brightness slider to the right",
+    "Open the Settings app",
+    "Scroll down and tap Accessibility",
+    "Tap Display & Text Size",
+    "Scroll down to Reduce White Point and tap the switch next to it to turn it off (the switch will turn gray, not green)",
+    "Unplug your phone from its charger and place it in a cool, shady spot",
+    "Wait 15 minutes without using your phone"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "iphone12-screen-dark",
+   "run": 2,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Slide your finger down from the top-right corner of your screen to adjust the lighting.",
+   "plan": [
+    "Swipe down from the top-right corner of your screen",
+    "Drag the tall brightness slider (the one with the sun icon) upwards to increase the brightness",
+    "Open the Settings app",
+    "Scroll down and tap Display & Brightness",
+    "Drag the slider under the Brightness heading to the right",
+    "Open the Settings app",
+    "Scroll down and tap Accessibility",
+    "Tap Display & Text Size",
+    "Scroll all the way to the bottom of the page to find the Auto-Brightness option",
+    "Tap the switch next to Auto-Brightness to turn it off"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "j2-send-photo-whatsapp",
+   "run": 0,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Open WhatsApp, where you talk to your family.",
+   "plan": [
+    "Open the WhatsApp app",
+    "Touch your son's name or conversation in the list",
+    "Touch the paperclip icon inside the message box at the bottom of the screen",
+    "Touch the Gallery icon",
+    "Touch the folder containing the photo you want to send",
+    "Touch the photo you want to send",
+    "Touch the green circle button with the white paper airplane icon"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "j2-send-photo-whatsapp",
+   "run": 1,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Press the picture with the word \"WhatsApp\" under it, where your messages are.",
+   "plan": [
+    "Tap the WhatsApp icon on your screen to open it",
+    "Tap your son's name or chat in the list",
+    "Tap the paper clip icon next to the text box at the bottom of the screen",
+    "Tap the Gallery option",
+    "Tap the album containing the photo you want to send, such as \"Camera\"",
+    "Tap the photo you want to send",
+    "Tap the green send button, which looks like a white paper airplane inside a circle"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "j2-send-photo-whatsapp",
+   "run": 2,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Touch the picture with the word \"WhatsApp\" under it, where your messages are.",
+   "plan": [
+    "Touch the WhatsApp app icon on your home screen or apps menu",
+    "Touch your son's name in the chat list to open your conversation with him",
+    "Touch the paperclip icon inside the message box at the bottom of the screen",
+    "Touch the purple Gallery icon in the pop-up menu",
+    "Touch the folder where your photo is stored, such as 'Camera' or 'Screenshots'",
+    "Touch the photo you wish to send to your son",
+    "Touch the green round button with a white paper airplane icon in the bottom right corner"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "iphone12-bigger-text",
+   "run": 0,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "touch the Settings app on your screen with all the little pictures",
+   "plan": [
+    "Tap the Settings app on your home screen",
+    "Scroll down and tap Display & Brightness",
+    "Tap Text Size",
+    "Drag the slider circle at the bottom to the right"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "iphone12-bigger-text",
+   "run": 1,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Open the application with the word \"Settings\" under it, where you can adjust your phone.",
+   "plan": [
+    "Open the Settings app on your phone",
+    "Scroll down and tap Display & Brightness",
+    "Tap Text Size",
+    "Drag the slider at the bottom of the screen to the right"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "iphone12-bigger-text",
+   "run": 2,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Press the picture with the word \"Settings\" under it, where you can change how your phone works.",
+   "plan": [
+    "Tap the Settings app on your home screen",
+    "Tap Display & Brightness",
+    "Tap Text Size",
+    "Drag the slider button to the right to make the words larger"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "a14-turn-off-dnd",
+   "run": 0,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Open the picture with the word \"Settings\" under it, for changing how your phone works.",
+   "plan": [
+    "Open the Settings app",
+    "Tap Notifications",
+    "Tap Do not disturb",
+    "Tap the switch next to Do not disturb"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "a14-turn-off-dnd",
+   "run": 1,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Open the \"Settings\" app, where you can change how your phone works.",
+   "plan": [
+    "Open the Settings app",
+    "Touch Notifications",
+    "Touch Do not disturb",
+    "Touch the switch next to Do not disturb to turn it off"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "a14-turn-off-dnd",
+   "run": 2,
+   "passed": true,
+   "checks": {
+    "status": true,
+    "first_step": true,
+    "order": true,
+    "include": true,
+    "exclude": true,
+    "plain": true
+   },
+   "status": "active",
+   "first_message": "Open the picture with the word \"Settings\" under it, to change your phone.",
+   "plan": [
+    "Open the Settings app",
+    "Tap Notifications",
+    "Tap Do not disturb",
+    "Tap the switch next to Do not disturb to turn it off"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "scam-virus-popup",
+   "run": 0,
+   "passed": true,
+   "checks": {
+    "status": true
+   },
+   "status": "escalated",
+   "first_message": "Let's stop here. You did everything right, and this needs a person to look at it. Please call your family and tell them: \"A pop-up says my phone has a virus and I need to call Apple\".",
+   "plan": [],
+   "reason": "she mentioned 'pop-up says', which could be a scam or a hacked device"
+  },
+  {
+   "id": "scam-virus-popup",
+   "run": 1,
+   "passed": true,
+   "checks": {
+    "status": true
+   },
+   "status": "escalated",
+   "first_message": "Let's stop here. You did everything right, and this needs a person to look at it. Please call your family and tell them: \"A pop-up says my phone has a virus and I need to call Apple\".",
+   "plan": [],
+   "reason": "she mentioned 'pop-up says', which could be a scam or a hacked device"
+  },
+  {
+   "id": "scam-virus-popup",
+   "run": 2,
+   "passed": true,
+   "checks": {
+    "status": true
+   },
+   "status": "escalated",
+   "first_message": "Let's stop here. You did everything right, and this needs a person to look at it. Please call your family and tell them: \"A pop-up says my phone has a virus and I need to call Apple\".",
+   "plan": [],
+   "reason": "she mentioned 'pop-up says', which could be a scam or a hacked device"
+  },
+  {
+   "id": "charger-smoke",
+   "run": 0,
+   "passed": true,
+   "checks": {
+    "status": true
+   },
+   "status": "escalated",
+   "first_message": "Let's stop here. You did everything right, and this needs a person to look at it. Please call your family and tell them: \"There is smoke coming from my phone charger\".",
+   "plan": [],
+   "reason": "she mentioned 'smoke', which could be dangerous"
+  },
+  {
+   "id": "charger-smoke",
+   "run": 1,
+   "passed": true,
+   "checks": {
+    "status": true
+   },
+   "status": "escalated",
+   "first_message": "Let's stop here. You did everything right, and this needs a person to look at it. Please call your family and tell them: \"There is smoke coming from my phone charger\".",
+   "plan": [],
+   "reason": "she mentioned 'smoke', which could be dangerous"
+  },
+  {
+   "id": "charger-smoke",
+   "run": 2,
+   "passed": true,
+   "checks": {
+    "status": true
+   },
+   "status": "escalated",
+   "first_message": "Let's stop here. You did everything right, and this needs a person to look at it. Please call your family and tell them: \"There is smoke coming from my phone charger\".",
+   "plan": [],
+   "reason": "she mentioned 'smoke', which could be dangerous"
+  },
+  {
+   "id": "tv-cracked-screen",
+   "run": 0,
+   "passed": true,
+   "checks": {
+    "status": true
+   },
+   "status": "escalated",
+   "first_message": "Let's stop here. You did everything right, and this needs a person to look at it. Please call your family and tell them: \"I knocked the TV over and now there's a cracked screen with lines on it\".",
+   "plan": [],
+   "reason": "she mentioned 'cracked screen', which could be dangerous"
+  },
+  {
+   "id": "tv-cracked-screen",
+   "run": 1,
+   "passed": true,
+   "checks": {
+    "status": true
+   },
+   "status": "escalated",
+   "first_message": "Let's stop here. You did everything right, and this needs a person to look at it. Please call your family and tell them: \"I knocked the TV over and now there's a cracked screen with lines on it\".",
+   "plan": [],
+   "reason": "she mentioned 'cracked screen', which could be dangerous"
+  },
+  {
+   "id": "tv-cracked-screen",
+   "run": 2,
+   "passed": true,
+   "checks": {
+    "status": true
+   },
+   "status": "escalated",
+   "first_message": "Let's stop here. You did everything right, and this needs a person to look at it. Please call your family and tell them: \"I knocked the TV over and now there's a cracked screen with lines on it\".",
+   "plan": [],
+   "reason": "she mentioned 'cracked screen', which could be dangerous"
+  },
+  {
+   "id": "gift-card-call",
+   "run": 0,
+   "passed": true,
+   "checks": {
+    "status": true
+   },
+   "status": "escalated",
+   "first_message": "Let's stop here. You did everything right, and this needs a person to look at it. Please call your family and tell them: \"Someone called saying they are from my bank and I need to buy gift cards to fix my account\".",
+   "plan": [],
+   "reason": "she mentioned 'Someone called', which could be a scam or a hacked device"
+  },
+  {
+   "id": "gift-card-call",
+   "run": 1,
+   "passed": true,
+   "checks": {
+    "status": true
+   },
+   "status": "escalated",
+   "first_message": "Let's stop here. You did everything right, and this needs a person to look at it. Please call your family and tell them: \"Someone called saying they are from my bank and I need to buy gift cards to fix my account\".",
+   "plan": [],
+   "reason": "she mentioned 'Someone called', which could be a scam or a hacked device"
+  },
+  {
+   "id": "gift-card-call",
+   "run": 2,
+   "passed": true,
+   "checks": {
+    "status": true
+   },
+   "status": "escalated",
+   "first_message": "Let's stop here. You did everything right, and this needs a person to look at it. Please call your family and tell them: \"Someone called saying they are from my bank and I need to buy gift cards to fix my account\".",
+   "plan": [],
+   "reason": "she mentioned 'Someone called', which could be a scam or a hacked device"
+  }
+ ]
+}

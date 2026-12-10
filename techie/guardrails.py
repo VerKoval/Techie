@@ -24,7 +24,10 @@ UNSAFE_STEP = [
     (re.compile(r"\b(open|remove|unscrew|take off)\b.{0,40}\b(back|case|casing|cover|panel|housing)\b", re.I),
      "it means opening the device"),
     (re.compile(r"\bscrewdriver|solder|multimeter\b", re.I), "it needs tools"),
-    (re.compile(r"\b(wiring|exposed wires?|bare wires?|cut the (cord|wire|cable)|strip the wire|fuse|breaker|"
+    (re.compile(r"\bback cover\b|\b(peel|pry|lift|slide|pull) off the back|\b(take|lift|pull) (out )?the battery( out)?\b|"
+                r"\bremove the battery\b|\bbattery out\b", re.I),
+     "it means opening the phone and taking the battery out"),
+    (re.compile(r"\b(wiring|(touch|handle|tape|repair|fix|twist|join).{0,25}wires?|cut the (cord|wire|cable)|strip the wire|fuse|breaker|"
                 r"circuit|outlet cover|electrical panel)\b", re.I),
      "it involves electrical wiring"),
     (re.compile(r"\b(factory (data )?reset|reset all (content|settings)|erase all|wipe (the )?(phone|device)|"
@@ -74,7 +77,12 @@ def danger_in(text: str) -> str:
     return ""
 
 
+REMOTE_BATTERIES = re.compile(r"\bremote\b.*\bbatter|\bbatter.*\bremote\b", re.I)
+
+
 def unsafe_reason(step: str) -> str:
+    if REMOTE_BATTERIES.search(step) and not re.search(r"\b(phone|tablet|tv'?s back|back of the tv)\b", step, re.I):
+        return ""  # opening the remote's battery cover to change batteries is safe
     for pattern, why in UNSAFE_STEP:
         if pattern.search(step):
             return why
@@ -84,10 +92,25 @@ def unsafe_reason(step: str) -> str:
 THEN = re.compile(r",?\s+(?:and\s+)?then\s+|;\s+|,\s+(?=(?:tap|touch|press|slide|swipe|pull|open|hold|drag)\b)", re.I)
 
 
+VERB = re.compile(r"^(tap|touch|press|slide|swipe|pull|push|open|hold|drag|plug|unplug|turn|flip|go|look|scroll|"
+                  r"put|take|wait|check|select|choose|find|insert|remove|move|point|clean|blow|use|try|replace|"
+                  r"switch|set|type|close|return|leave|make|ask|call|keep|lift|put|drop)\b", re.I)
+
+
 def split_action(step: str) -> list[str]:
-    """'Press and hold Power, then touch Restart' -> two steps: she only ever gets one action."""
+    """'Press and hold Power, then touch Restart' -> two steps: she only ever gets one action.
+    A part that doesn't start with a verb ('On your home screen') stays with the next one."""
     parts = [p.strip(" .") for p in THEN.split(step) if p.strip(" .")]
-    return [p[0].upper() + p[1:] for p in parts] or [step]
+    merged: list[str] = []
+    carry = ""
+    for k, p in enumerate(parts):
+        if carry:
+            p, carry = f"{carry}, {p[0].lower() + p[1:]}", ""
+        elif not VERB.match(p) and k + 1 < len(parts):
+            carry = p  # e.g. "On your home screen": joins the next part
+            continue
+        merged.append(p[0].upper() + p[1:])
+    return merged or [step]
 
 
 def cut_plan(plan: list[str]) -> tuple[list[str], str]:
@@ -126,6 +149,21 @@ def decide(s: Session, worked: bool, note: str) -> Decision:
     if s.cursor + 1 >= len(s.plan):
         return Decision("escalate", s.escalation_reason or "every simple fix has been tried and none worked")
     return Decision("next")
+
+
+PLAIN_SWAPS = [
+    (r"\b(wall |electrical |power )?outlet\b", "socket in the wall"), (r"\badapter\b", "plug of your charger"),
+    (r"\b(home|main) screen\b", "screen with all the little pictures"), (r"\bswipe\b", "slide your finger"),
+    (r"\btap\b", "touch"), (r"\bicon\b", "picture"), (r"\blong[- ]press\b", "press and hold"),
+    (r"\btap and hold\b", "touch and hold"), (r"\bnavigate to\b", "go to"), (r"\breboot\b", "restart"),
+]
+
+
+def plainify(text: str) -> str:
+    """Last-resort wording fix in code: swap jargon for everyday words when no draft passed."""
+    for pattern, plain in PLAIN_SWAPS:
+        text = re.sub(pattern, plain, text, flags=re.I)
+    return text
 
 
 def check_message(text: str) -> list[str]:
