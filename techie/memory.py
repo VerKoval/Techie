@@ -29,9 +29,12 @@ def _save(p: dict) -> None:
     store.write_json(_key(p["user"]), p)
 
 
-def add_device(user: str, name: str, kind: str, brand: str, model: str) -> dict:
+def add_device(user: str, name: str, kind: str, brand: str, model: str, os: str = "") -> dict:
     p = profile(user)
-    device = {"id": store.slug(f"{brand} {model}"), "name": name, "kind": kind.lower(), "brand": brand, "model": model}
+    device_id = store.slug(f"{brand} {model}")
+    old = next((d for d in p["devices"] if d["id"] == device_id), {})
+    device = {"id": device_id, "name": name, "kind": kind.lower(), "brand": brand, "model": model,
+              "os": os or old.get("os", "")}  # e.g. "Android 7.1 (Samsung TouchWiz)", "iOS 16"
     p["devices"] = [d for d in p["devices"] if d["id"] != device["id"]] + [device]
     _save(p)
     return device
@@ -67,3 +70,10 @@ def add_history(user: str, entry: dict) -> None:
 
 def device(user: str, device_id: str) -> dict | None:
     return next((d for d in profile(user)["devices"] if d["id"] == device_id), None)
+
+
+def describe(d: dict | None) -> str:
+    """'Samsung Galaxy J2, running Android 7.1 (Samsung TouchWiz)': what every agent is told."""
+    if not d:
+        return ""
+    return f"{d['brand']} {d['model']}" + (f", running {d['os']}" if d.get("os") else "")

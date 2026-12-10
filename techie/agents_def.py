@@ -162,7 +162,9 @@ You find instructions online and write them down so they can be reused.
 
 1. list_saved_guides for the device. If a guide clearly matches the question, read_saved_guide and
    report its steps. Do not search.
-2. Otherwise search_web once or twice, always with the brand and model in the query.
+2. Otherwise search_web once or twice, always with the brand, model AND system version in the
+   query (e.g. 'Samsung Galaxy J2 Android 7 turn off do not disturb'). Steps for a different
+   version are not good enough: say which version the steps are for.
 3. If you found official instructions, save_guide with a short topic and the steps (one action
    each), then report the steps and the source domains.
 4. If nothing official was found, reply exactly: NOT FOUND ONLINE.
@@ -208,19 +210,23 @@ async def ask_web_agent(ctx: RunContextWrapper[Ctx], device_id: str, device_desc
 
 
 @function_tool
-def remember_device(ctx: RunContextWrapper[Ctx], name: str, kind: str, brand: str, model: str = "") -> str:
-    """Save a device she mentioned that is not in her list yet, so Techie knows it next time.
-    Only call this when she names at least the brand (e.g. 'my Samsung TV', 'my iPhone 12').
+def remember_device(ctx: RunContextWrapper[Ctx], name: str, kind: str, brand: str, model: str = "",
+                    os: str = "") -> str:
+    """Save a device she mentioned that is not in her list yet, or fill in the operating system of
+    one that has none, so Techie knows it next time. Only call this when the brand is known
+    (e.g. 'my Samsung TV', 'my iPhone 12').
 
     Args:
         name: what she calls it, e.g. 'your TV' or 'your phone'.
         kind: tv, phone, tablet, computer, router, remote, or other.
         brand: e.g. 'Samsung', 'Apple'.
         model: the model if she said it, e.g. 'iPhone 12'. Empty if unknown.
+        os: the operating system and version it most likely runs, with the maker's skin, e.g.
+            'Android 7.1 (Samsung TouchWiz)', 'iOS 17', 'Tizen (Samsung Smart TV, 2020)'.
     """
     from . import memory
 
-    device = memory.add_device(ctx.context.session.user, name, kind, brand, model or kind)
+    device = memory.add_device(ctx.context.session.user, name, kind, brand, model or kind, os)
     ctx.context.profile["devices"] = [d for d in ctx.context.profile["devices"] if d["id"] != device["id"]] + [device]
     ctx.context.log("Orchestrator", "remember_device", device)
     return f"Saved. Its device id is {device['id']}."
@@ -249,8 +255,8 @@ class Plan(BaseModel):
 
 def orchestrator_instructions(ctx: RunContextWrapper[Ctx], agent: Agent) -> str:
     p = ctx.context.profile
-    devices = "\n".join(f"- id={d['id']}: {d['name']} ({d['kind']}, {d['brand']} {d['model']})"
-                        for d in p["devices"]) or "- none registered"
+    devices = "\n".join(f"- id={d['id']}: {d['name']} ({d['kind']}, {d['brand']} {d['model']}, "
+                        f"system: {d.get('os') or 'NOT KNOWN'})" for d in p["devices"]) or "- none registered"
     recent = "\n".join(f"- {h.get('problem')}: {h.get('outcome')}" for h in p["history"][-5:]) or "- none"
     return f"""\
 You coordinate a team that helps an older woman with her phone, TV and other devices.
@@ -265,10 +271,18 @@ Her recent problems:
    phone). If she names a device by brand that is not in her list (e.g. "my LG TV", "My device:
    Samsung J2"), call remember_device first and use the id it returns. If no device fits, use
    device_id 'general'.
+   If the device's system is NOT KNOWN, call remember_device for it (same name, kind, brand,
+   model) with the operating system and version that model most likely runs, e.g. Samsung Galaxy
+   J2 -> 'Android 7.1 (Samsung TouchWiz)'.
 2. Decide the kind: 'broken' if something is not working, 'howto' if she wants to do something.
 3. In ONE turn, call ask_manual_agent and ask_web_agent together so they run in parallel.
-   (Skip ask_manual_agent for 'general'.) Always give the web agent the exact brand and model.
-4. Merge their reports into one plan of technical steps for HER model. Prefer the manual.
+   (Skip ask_manual_agent for 'general'.) Always give the web agent the exact brand, model AND
+   system version, e.g. 'Samsung Galaxy J2, Android 7.1 (TouchWiz)'.
+4. Merge their reports into one plan of technical steps for HER model and system version. Menus,
+   buttons and the pull-down panel are different on every version: only use buttons and menus that
+   exist on hers, and when you are not sure a shortcut exists there (e.g. a "Do not disturb" button
+   in the pull-down panel on older Android), use the Settings route for her version instead.
+   Prefer the manual.
    For 'broken', start with the simplest checks: is it plugged in, the power button on the device
    itself, the remote's batteries, unplug for 60 seconds and plug back in. Then the specific fixes.
    For 'howto', list the steps in order.
@@ -340,6 +354,8 @@ Always:
 - Only mention a colour or shape if the technical step says it. Otherwise name it by the word
   written under it ("the picture with the word "Gallery" under it").
 - Never say the brand or model. Say "your phone" or "your TV".
+- Don't promise a button is there unless she mentioned it or the technical step says it is on
+  her screen. If unsure, ask her to look for the words: Look for the words "Do not disturb".
 - Do NOT ask a question at the end. The system asks her what she sees.
 
 What we know about her:
@@ -404,6 +420,8 @@ from where she is now, for her exact device model.
   4. open the list of all of them (on many Samsung phones, the picture with the word "Apps").
   Each of these is its own action.
 - Name things by the words on the screen. Only mention colours or shapes you are sure of for her model.
+- Use her exact system version: menus differ between versions. If something she looked for is not
+  there, go another way (usually the "Settings" route for her version), don't send her back to it.
 - Give only the actions that get her to the point where she can do the final action. Do NOT
   include the final action itself (e.g. "Touch Gallery"): the system adds it at the end.
 - No "if ..." actions. Nothing unsafe (no opening the device, no resets, no passwords).""",
@@ -455,6 +473,9 @@ the last screen she described, and what she typed.
 - "I don't see it", "where is that?", "what is Gallery?", or advice on how you should explain
   ("you need to tell me to scroll") -> stuck. Put any advice in hint.
 - Matches what she should see -> on_track (or fixed / not_fixed for a test step).
+- Never assume a button is on her screen. If the step needs a button or word she did not mention
+  (e.g. she lists "the time, donotreply, missed call" and the step is "touch Do not disturb"), it
+  is probably not there on her version: that is stuck, not on_track.
 - If she is already further along than the current step, that is on_track: set next_step to the
   first step in 'Steps from here' that she still needs to do.
 - Seeing a word like "Gallery" under a picture means she is on the screen with all the little

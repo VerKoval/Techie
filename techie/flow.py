@@ -60,8 +60,8 @@ async def _simplify(ctx: Ctx, retry: bool, context_note: str = "") -> str:
     earlier = "\n".join(f"- {a.said} -> {a.outcome or 'no answer'}" + (f" ({a.note})" if a.note else "")
                         for a in s.attempts[-4:]) or "- this is the first step"
     device = memory.device(s.user, s.device_id)
-    model = (f" (model: {device['brand']} {device['model']}; use it to describe the right buttons, "
-             "but don't say it)") if device else ""
+    model = (f" (model: {memory.describe(device)}; use it to describe the right buttons for her "
+             "system version, but don't say it)") if device else ""
     prompt = (f"Device: {s.device_name}{model}\nHer question: {s.question}\n"
               f"Technical step {s.cursor + 1} of {len(s.plan)}: {step}\n"
               f"What she has done so far:\n{earlier}\n"
@@ -69,6 +69,7 @@ async def _simplify(ctx: Ctx, retry: bool, context_note: str = "") -> str:
               + ("This is a RETRY: she could not do it last time. Explain it differently.\n" if retry else ""))
     feedback = ""
     draft = ""
+    passed_hard = ""  # the latest draft that passed the code checks (only the Critic objected)
     for round_ in range(config.MAX_REWRITES + 1):
         r = await Runner.run(simplifier, prompt + feedback, context=ctx, hooks=HOOKS, max_turns=2)
         draft = r.final_output_as(Simple).message.strip()
@@ -76,6 +77,7 @@ async def _simplify(ctx: Ctx, retry: bool, context_note: str = "") -> str:
         if problems:
             ctx.log("Guardrail", "rejected", {"draft": draft, "problems": problems})
         else:
+            passed_hard = draft
             level = "DETAILED" if (s.depths[s.cursor] if s.cursor < len(s.depths) else 0) else "BRIEF"
             c = await Runner.run(critic, f"Level: {level}\nTechnical step: {step}\nInstruction for her: {draft}",
                                  context=ctx,
@@ -87,9 +89,9 @@ async def _simplify(ctx: Ctx, retry: bool, context_note: str = "") -> str:
         if not problems:
             return draft
         feedback = f"\nYour last try was: \"{draft}\"\nFix these problems: {'; '.join(problems)}\n"
-    # Out of rewrites: send the last draft only if it passes the hard checks, otherwise the plan
-    # step itself (one action, already through cut_plan).
-    return draft if not guardrails.check_message(draft) else step
+    # Out of rewrites: the latest draft that passed the code checks, or failing that the plan step
+    # itself (one action, already through cut_plan).
+    return passed_hard or step
 
 
 async def _show_step(ctx: Ctx, retry: bool = False, context_note: str = "") -> None:
@@ -136,9 +138,15 @@ async def ask(user: str, question: str, on_event: Listener = None, skip_device_c
     s.device_name = f"your {KIND_WORD.get(s.device_kind, s.device_kind)}" if device else plan.device_name
     s.sources = plan.sources + ([f"saved guide {ctx.guide_used}"] if ctx.guide_used else [])
 
-    safe, cut_reason = guardrails.cut_plan([p.action for p in plan.steps])
+    # One action per step: split "do X, then Y" in code. The last part keeps the step's check.
+    steps = []
+    for p in plan.steps:
+        parts = guardrails.split_action(p.action)
+        steps += [p.model_copy(update={"action": a, "check_fixed": False, "test": "", "expect_to_see": ""})
+                  for a in parts[:-1]] + [p.model_copy(update={"action": parts[-1]})]
+    safe, cut_reason = guardrails.cut_plan([p.action for p in steps])
     s.plan = safe
-    kept = plan.steps[:len(safe)]
+    kept = steps[:len(safe)]
     s.checks = [p.check_fixed for p in kept]
     s.expects = [p.expect_to_see for p in kept]
     s.tests = [p.test for p in kept]
@@ -222,7 +230,7 @@ async def message(session_id: str, text: str, on_event: Listener = None) -> Sess
 
     ctx = Ctx(session=s, profile=profile)
     device = memory.device(s.user, s.device_id)
-    model = f"{device['brand']} {device['model']}" if device else s.device_name
+    model = memory.describe(device) or s.device_name
     current = s.attempts[-1].said if s.attempts else s.plan[s.cursor]
     expect = s.expects[s.cursor] if s.cursor < len(s.expects) else ""
     test = s.tests[s.cursor] if s.asks_fixed() and s.cursor < len(s.tests) else ""
@@ -286,7 +294,8 @@ async def message(session_id: str, text: str, on_event: Listener = None) -> Sess
         # the rest of the plan is rewritten from there, through the same safety cut.
         if s.attempts:
             s.attempts[-1].outcome, s.attempts[-1].note = "worked", text
-        safe, cut_reason = guardrails.cut_plan([x.strip() for x in reading.new_steps if x.strip()])
+        safe, cut_reason = guardrails.cut_plan(
+            [a for x in reading.new_steps if x.strip() for a in guardrails.split_action(x.strip())])
         if not safe:
             _escalate(s, profile, cut_reason or "we could not find safe steps from where she is")
         else:
@@ -344,7 +353,10 @@ async def _break_down(s: Session, profile: dict, text: str, hint: str, model: st
                          + "What we know about her:\n" + "\n".join(profile["notes"][-6:]),
                          context=ctx, hooks=HOOKS, max_turns=2)
     subs = r.final_output_as(Breakdown).steps
-    safe, cut_reason = guardrails.cut_plan([x.action.strip() for x in subs if x.action.strip()])
+    subs = [x.model_copy(update={"action": a, "expect_to_see": x.expect_to_see if k == len(parts) - 1 else ""})
+            for x in subs if x.action.strip()
+            for parts in [guardrails.split_action(x.action.strip())] for k, a in enumerate(parts)]
+    safe, cut_reason = guardrails.cut_plan([x.action for x in subs])
     if not safe:
         _escalate(s, profile, cut_reason or "we could not break this step down safely")
         return

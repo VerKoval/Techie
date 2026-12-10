@@ -35,6 +35,8 @@ class Device(BaseModel):
     brand: str = Field(examples=["Samsung"])
     model: str = Field(examples=["UN55TU7000"])
     manual_url: str = Field(default="", description="link to the PDF or web manual; downloaded and indexed once")
+    os: str = Field(default="", description="operating system and version if known, e.g. 'Android 7.1'; "
+                                            "the agent fills it in when empty")
 
 
 class Family(BaseModel):
@@ -150,7 +152,7 @@ def profile(user: str):
 
 @app.post("/users/{user}/devices")
 async def add_device(user: str, body: Device):
-    device = memory.add_device(user, body.name, body.kind, body.brand, body.model)
+    device = memory.add_device(user, body.name, body.kind, body.brand, body.model, body.os)
     manual = None
     if body.manual_url:
         try:

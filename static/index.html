@@ -126,6 +126,7 @@
     </label>
     <label>Brand<input id="d-brand" placeholder="Samsung" required></label>
     <label>Model<input id="d-model" placeholder="UN55TU7000"></label>
+    <label>System, if you know it (optional)<input id="d-os" placeholder="Android 7, iOS 17…"></label>
     <label>Manual link (optional)<input id="d-manual" placeholder="https://…/manual.pdf"></label>
     <div class="row"><button type="submit" class="save" id="d-save">Save</button><button type="button" class="cancel" id="d-cancel">Cancel</button></div>
     <span class="small-note" id="d-status"></span>
@@ -195,7 +196,7 @@ async function loadProfile() {
     const p = await (await fetch(`/users/${encodeURIComponent(USER)}`)).json();
     $("devices").innerHTML = p.devices.length ? p.devices.map((d) => `
       <div class="device"><span class="icon">${ICON[d.kind] || "🔌"}</span>
-        <div><div class="name">${esc(d.name)}</div><div class="meta">${esc(d.brand)} ${esc(d.model !== d.kind ? d.model : "")}${d.has_manual ? " · manual ✓" : ""}</div></div>
+        <div><div class="name">${esc(d.name)}</div><div class="meta">${esc(d.brand)} ${esc(d.model !== d.kind ? d.model : "")}${d.os ? " · " + esc(d.os) : ""}${d.has_manual ? " · manual ✓" : ""}</div></div>
         <button class="remove" data-id="${esc(d.id)}" title="Remove">×</button></div>`).join("")
       : `<p class="empty">No devices yet. Press + to add one, or just mention it in the chat ("my Samsung TV").</p>`;
     if (p.family.name !== "your family") $("f-name").value = p.family.name;
@@ -219,7 +220,8 @@ $("add-form").onsubmit = async (e) => {
     const r = await fetch(`/users/${encodeURIComponent(USER)}/devices`, {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ name: $("d-name").value.trim(), kind: $("d-kind").value, brand: $("d-brand").value.trim(),
-                             model: $("d-model").value.trim() || $("d-kind").value, manual_url: manual }) });
+                             model: $("d-model").value.trim() || $("d-kind").value, manual_url: manual,
+                             os: $("d-os").value.trim() }) });
     const out = await r.json();
     if (out.manual?.error) { $("d-status").textContent = "Saved, but the manual couldn't be read: " + out.manual.error; }
     else { $("add-form").reset(); $("add-form").hidden = true; $("d-status").textContent = ""; }

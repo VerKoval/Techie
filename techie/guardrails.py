@@ -81,6 +81,15 @@ def unsafe_reason(step: str) -> str:
     return ""
 
 
+THEN = re.compile(r",?\s+(?:and\s+)?then\s+|;\s+|,\s+(?=(?:tap|touch|press|slide|swipe|pull|open|hold|drag)\b)", re.I)
+
+
+def split_action(step: str) -> list[str]:
+    """'Press and hold Power, then touch Restart' -> two steps: she only ever gets one action."""
+    parts = [p.strip(" .") for p in THEN.split(step) if p.strip(" .")]
+    return [p[0].upper() + p[1:] for p in parts] or [step]
+
+
 def cut_plan(plan: list[str]) -> tuple[list[str], str]:
     """Keep the steps up to the first unsafe one. Returns the safe steps and why it was cut."""
     for i, step in enumerate(plan):
@@ -127,7 +136,7 @@ def check_message(text: str) -> list[str]:
         problems.append(f"too long: {words} words, keep it under {config.MAX_WORDS}")
     if m := JARGON.search(text):
         problems.append(f"uses the jargon word '{m.group(0)}'; describe what she sees instead")
-    if re.search(r"\b(and then|after that|next,|and also|once you'?ve)\b", text, re.I):
+    if re.search(r"\b(and then|after that|next,|and also|once you'?ve)\b|,\s*then\b", text, re.I):
         problems.append("gives more than one action; give only the first one")
     if m := re.search(r"\b(dear|sweetie|honey|darling|love|(take )?a (deep )?breath|don'?t worry|you('re| are) doing (so |really )?\w+|good job|well done so far)\b", text, re.I):
         problems.append(f"talks down to her ('{m.group(0)}'); just give the step")
