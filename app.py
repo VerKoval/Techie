@@ -55,7 +55,8 @@ STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 
 @app.get("/", include_in_schema=False)
 def index():
-    return FileResponse(os.path.join(STATIC, "index.html"))
+    # no-cache: browsers otherwise keep serving an old page after a redeploy
+    return FileResponse(os.path.join(STATIC, "index.html"), headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/healthz")
@@ -100,12 +101,14 @@ async def chat(body: Chat):
     task = asyncio.create_task(run())
 
     async def stream():
-        while True:
-            item = await queue.get()
-            yield json.dumps(item) + "\n"
-            if item["type"] in ("reply", "error"):
-                break
-        await task
+        try:
+            while True:
+                item = await queue.get()
+                yield json.dumps(item) + "\n"
+                if item["type"] in ("reply", "error"):
+                    break
+        finally:
+            task.cancel()  # the page closed the stream: stop the agents and stop spending tokens
 
     return StreamingResponse(stream(), media_type="application/x-ndjson")
 
