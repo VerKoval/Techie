@@ -67,8 +67,8 @@ def read_guide(name: str) -> str | None:
 def save_guide(device_id: str, topic: str, steps: list[str], sources: list[str]) -> str:
     folder = store.slug(device_id) if device_id else GENERAL
     name = f"{folder}/{store.slug(topic)}.md"
-    if checked_guides(device_id):
-        return f"{name} not saved: this device has guides checked by family, use those"
+    if any(g["name"].split("/")[-1] == name.split("/")[-1] for g in checked_guides(device_id)):
+        return f"{name} not saved: a guide checked by family already covers this, use that one"
     body = [f"# {topic}", "", f"Device: {device_id or 'any'}  ", f"Saved: {date.today().isoformat()}", "",
             "## Steps", ""]
     body += [f"{i}. {s}" for i, s in enumerate(steps, 1)]

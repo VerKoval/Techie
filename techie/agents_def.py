@@ -66,9 +66,16 @@ async def search_manual(ctx: RunContextWrapper[Ctx], device_id: str, query: str)
         device_id: the device id, e.g. 'samsung-un55tu7000'.
         query: what to look for, in the words a manual would use, e.g. 'power indicator does not light'.
     """
+    family = guides.checked_guides(device_id)
+    if family:
+        # Her family's hand-checked instructions for this phone are part of its manual.
+        ctx.context.log("Manual agent", "family manual", [g["name"] for g in family])
     if not manuals.has_manual(device_id):
+        if family:
+            return json.dumps([{"page": "family manual: " + g["name"], "text": g["text"]} for g in family])
         return f"There is no manual on file for {device_id}. Report NOT IN MANUAL."
-    hits = await manuals.search(device_id, query)
+    hits = [{"page": "family manual: " + g["name"], "text": g["text"]} for g in family]
+    hits += await manuals.search(device_id, query)
     ctx.context.manual_pages += [h["page"] for h in hits]
     ctx.context.log("Manual agent", "search", {"query": query, "pages": [h["page"] for h in hits]})
     return json.dumps(hits)
