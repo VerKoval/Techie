@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Techie</title>
+<style>
+  :root { --ink: #1d1d1f; --soft: #64646a; --bg: #faf7f2; --card: #fff; --line: #e6dfd4;
+          --yes: #1f7a3a; --no: #a3312a; --accent: #2456a6; --her: #dfeafc; --side: #f3eee6;
+          --panel-w: min(46vw, 640px); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 21px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         display: grid; grid-template-columns: 280px 1fr; }
+  body.panel-open { grid-template-columns: 280px 1fr var(--panel-w); }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; }
+  button:disabled { opacity: .5; cursor: default; }
+  input, select { font: inherit; font-size: 18px; padding: 10px 12px; border: 2px solid var(--line);
+                  border-radius: 10px; width: 100%; background: #fff; }
+  input:focus, select:focus, textarea:focus { outline: 3px solid #b9cdf0; border-color: var(--accent); }
+  [hidden] { display: none !important; }
+
+  /* ---------- sidebar: devices + who to call */
+  aside { background: var(--side); border-right: 1px solid var(--line); padding: 22px 18px; overflow-y: auto; }
+  .brand { font-size: 30px; font-weight: 700; margin: 0 0 2px; }
+  .tag { color: var(--soft); font-size: 16px; margin: 0 0 24px; }
+  .side-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; }
+  .side-head h2 { font-size: 17px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); margin: 0; }
+  .plus { width: 40px; height: 40px; font-size: 26px; line-height: 1; background: var(--accent); color: #fff; }
+  .device { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+            display: flex; gap: 10px; align-items: flex-start; }
+  .device .icon { font-size: 26px; line-height: 1.1; }
+  .device .name { font-weight: 600; font-size: 18px; }
+  .device .meta { color: var(--soft); font-size: 15px; }
+  .device .remove { margin-left: auto; background: none; color: var(--soft); font-size: 20px; padding: 0 4px; }
+  .empty { color: var(--soft); font-size: 16px; margin-bottom: 10px; }
+  form.add { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px;
+             display: grid; gap: 8px; }
+  form.add label { font-size: 15px; color: var(--soft); }
+  form.add .row { display: flex; gap: 8px; }
+  form.add button { padding: 10px; font-size: 17px; font-weight: 600; }
+  .save { background: var(--accent); color: #fff; flex: 1; }
+  .cancel { background: #ece6db; color: var(--ink); }
+  .family-box { margin-top: 26px; }
+  .family-box form { display: grid; gap: 8px; }
+  .small-note { font-size: 14px; color: var(--soft); }
+
+  /* ---------- chat */
+  main { display: flex; flex-direction: column; height: 100vh; min-width: 0; }
+  header.top { display: flex; justify-content: flex-end; padding: 12px 20px 0; }
+  .watch { background: #fff; border: 1px solid var(--line); color: var(--ink); font-size: 16px; padding: 8px 14px; }
+  .watch[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  #thread { flex: 1; overflow-y: auto; padding: 10px 24px 24px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  .hello { color: var(--soft); text-align: center; margin: 40px 0 20px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .example { background: #fff; border: 1px solid var(--line); padding: 10px 14px; font-size: 17px; }
+  .msg { display: flex; margin: 16px 0; }
+  .msg .bubble { padding: 16px 20px; border-radius: 18px; max-width: 88%; white-space: pre-wrap; }
+  .msg.her { justify-content: flex-end; }
+  .msg.her .bubble { background: var(--her); border-bottom-right-radius: 6px; }
+  .msg.techie .bubble { background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 6px;
+                        font-size: 25px; line-height: 1.4; }
+  .msg.techie.escalated .bubble { background: #fdf1ec; border-color: #efc4b8; }
+  .msg.techie.done .bubble { background: #eff9f1; border-color: #b8dcc3; }
+  .step-label { display: block; font-size: 15px; color: var(--soft); margin-bottom: 4px; }
+  .family-note { display: block; font-size: 16px; color: var(--soft); margin-top: 12px; line-height: 1.4; }
+  .reply-q { font-weight: 600; font-size: 21px; margin: 16px 0 10px; }
+  .yn { display: flex; gap: 12px; }
+  .yn button { flex: 1; font-size: 24px; font-weight: 700; padding: 16px; color: #fff; }
+  .yes { background: var(--yes); } .no { background: var(--no); }
+  .working .bubble { color: var(--soft); font-size: 19px !important; font-style: italic; }
+  .dots::after { content: "…"; animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .error .bubble { background: #fff3f2 !important; color: var(--no); font-size: 18px !important; }
+
+  form.composer { border-top: 1px solid var(--line); background: #fff; padding: 14px 24px; }
+  form.composer .wrap { display: flex; gap: 10px; }
+  form.composer textarea { flex: 1; font: inherit; padding: 14px; border: 2px solid var(--line); border-radius: 14px;
+                           resize: none; height: 64px; }
+  form.composer button { background: var(--accent); color: #fff; font-weight: 700; padding: 0 26px; font-size: 21px; }
+
+  /* ---------- agents panel (one live column per agent, like receipts) */
+  #panel { border-left: 1px solid var(--line); background: #fbfaf8; height: 100vh; display: flex; flex-direction: column;
+           font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+  #panel .ph { font: 600 13px system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #8b8680;
+               padding: 16px 16px 8px; display: flex; justify-content: space-between; }
+  .legend { padding: 0 16px 10px; font-family: system-ui, sans-serif; color: #8b8680; display: flex; gap: 10px; flex-wrap: wrap; }
+  .legend i { font-style: normal; }
+  #lanes { flex: 1; overflow: auto; display: flex; gap: 10px; padding: 0 16px 16px; align-items: flex-start; }
+  .lane { min-width: 220px; flex: 1; background: #fff; border: 1px solid #ebe6de; border-radius: 10px; }
+  .lane header { position: sticky; top: 0; background: #fff; padding: 10px 12px 8px; border-bottom: 1px solid #f0ebe3;
+                 border-radius: 10px 10px 0 0; font-family: system-ui, sans-serif; }
+  .lane header b { font-size: 14px; }
+  .lane header .role { color: #8b8680; font-size: 12px; }
+  .lane header .dot { float: right; width: 9px; height: 9px; border-radius: 50%; background: #ccc; margin-top: 5px; }
+  .lane.active header .dot { background: #f0a500; animation: blink 1s infinite; }
+  .lane.finished header .dot { background: #4fbf7f; }
+  .ev { padding: 6px 12px; border-left: 3px solid #ddd; margin: 6px 8px; white-space: pre-wrap; word-break: break-word;
+        cursor: default; max-height: 7.5em; overflow: hidden; }
+  .ev.open { max-height: none; }
+  .ev .k { font-weight: 700; margin-right: 6px; }
+  .ev.start { border-color: #b8afa3; } .ev.tool { border-color: #f1c35c; } .ev.done { border-color: #4fbf7f; }
+  .ev.good { border-color: #4fbf7f; } .ev.bad { border-color: #e0786c; } .ev.guard { border-color: #8a63d2; }
+  .ev.long { cursor: pointer; }
+  .turn-divider { width: 100%; }
+  .hint { color: #8b8680; font-family: system-ui, sans-serif; padding: 8px 16px; }
+  .banner { background: #fff3cd; border-bottom: 1px solid #e9d48a; padding: 12px 20px; font-size: 17px; }
+</style>
+</head>
+<body>
+<aside>
+  <p class="brand">Techie</p>
+  <p class="tag">One small step at a time.</p>
+
+  <div class="side-head"><h2>Devices</h2><button class="plus" id="add-btn" title="Add a device" aria-label="Add a device">+</button></div>
+  <form class="add" id="add-form" hidden>
+    <label>What do you call it?<input id="d-name" placeholder="my TV" required></label>
+    <label>Type
+      <select id="d-kind">
+        <option value="phone">Phone</option><option value="tv">TV</option><option value="tablet">Tablet</option>
+        <option value="computer">Computer</option><option value="router">Internet box / router</option>
+        <option value="other">Other</option>
+      </select>
+    </label>
+    <label>Brand<input id="d-brand" placeholder="Samsung" required></label>
+    <label>Model<input id="d-model" placeholder="UN55TU7000"></label>
+    <label>Manual link (optional)<input id="d-manual" placeholder="https://…/manual.pdf"></label>
+    <div class="row"><button type="submit" class="save" id="d-save">Save</button><button type="button" class="cancel" id="d-cancel">Cancel</button></div>
+    <span class="small-note" id="d-status"></span>
+  </form>
+  <div id="devices"></div>
+
+  <div class="family-box">
+    <div class="side-head"><h2>Who to call</h2></div>
+    <form id="family-form">
+      <input id="f-name" placeholder="Name">
+      <input id="f-phone" placeholder="Phone (optional)">
+      <button type="submit" class="save" style="padding:10px;font-size:17px;font-weight:600">Save</button>
+      <span class="small-note" id="f-status"></span>
+    </form>
+  </div>
+</aside>
+
+<main>
+  <div class="banner" id="file-banner" hidden>
+    This page needs the Techie server. Start it, then open <b>http://localhost:8000</b> instead of the file.
+  </div>
+  <header class="top"><button class="watch" id="watch" aria-pressed="false">◉ See the helpers at work</button></header>
+  <div id="thread"><div class="wrap" id="messages">
+    <p class="hello">Hello! Tell me what's going on with your phone, TV or computer, in your own words.</p>
+    <div class="examples" id="examples"></div>
+  </div></div>
+  <form class="composer" id="composer"><div class="wrap">
+    <textarea id="text" placeholder="Type here… for example: I want to send a picture to Vera"></textarea>
+    <button id="send">Send</button>
+  </div></form>
+</main>
+
+<section id="panel" hidden>
+  <div class="ph"><span>The helpers at work</span><span id="lane-count"></span></div>
+  <div class="legend"><i style="color:#b8afa3">■ start</i><i style="color:#c99a1e">■ tool</i><i style="color:#4fbf7f">■ done / approved</i><i style="color:#e0786c">■ rejected</i><i style="color:#8a63d2">■ guardrail</i><i>click a box to expand</i></div>
+  <div id="lanes"><div class="hint">Ask something; each helper gets a column as it starts.</div></div>
+</section>
+
+<script>
+const USER = new URLSearchParams(location.search).get("user") || "grandma";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ICON = { phone: "📱", tv: "📺", tablet: "📱", computer: "💻", router: "📶", remote: "🎛️", other: "🔌" };
+const ROLE = {
+  "Orchestrator": "routes the question, plans the steps", "Manual agent": "reads her device manuals",
+  "Web agent": "official help pages + saved guides", "Simplifier": "one plain step at a time",
+  "Critic": "is it simple and safe?", "Listener": "reads what she typed", "Guardrail": "code: when to stop",
+};
+// What she sees in the chat while they work.
+const FRIENDLY = {
+  "Orchestrator:start": "Working out which device you mean", "Orchestrator:tool:remember_device": "Remembering your device",
+  "Manual agent:start": "Reading your manual", "Web agent:start": "Checking the official help pages",
+  "Web agent:read_guide": "Found instructions I saved before", "Web agent:search_web": "Searching the official help pages",
+  "Web agent:save_guide": "Saving these instructions for next time", "Simplifier:start": "Writing it simply",
+  "Critic:rejected": "Making it clearer", "Listener:start": "Reading your message",
+};
+const EXAMPLES = ["Why won't my TV turn on?", "How do I send a photo on WhatsApp?", "My phone is very quiet when people call"];
+
+if (location.protocol === "file:") $("file-banner").hidden = false;
+
+let sessionId = "";
+let busy = false;
+
+/* ---------------- devices + family */
+async function loadProfile() {
+  try {
+    const p = await (await fetch(`/users/${encodeURIComponent(USER)}`)).json();
+    $("devices").innerHTML = p.devices.length ? p.devices.map((d) => `
+      <div class="device"><span class="icon">${ICON[d.kind] || "🔌"}</span>
+        <div><div class="name">${esc(d.name)}</div><div class="meta">${esc(d.brand)} ${esc(d.model !== d.kind ? d.model : "")}${d.has_manual ? " · manual ✓" : ""}</div></div>
+        <button class="remove" data-id="${esc(d.id)}" title="Remove">×</button></div>`).join("")
+      : `<p class="empty">No devices yet. Press + to add one, or just mention it in the chat ("my Samsung TV").</p>`;
+    if (p.family.name !== "your family") $("f-name").value = p.family.name;
+    $("f-phone").value = p.family.phone || "";
+  } catch { /* the banner explains if the server is missing */ }
+}
+$("devices").onclick = async (e) => {
+  const id = e.target.dataset?.id;
+  if (!id || !confirm("Remove this device?")) return;
+  await fetch(`/users/${encodeURIComponent(USER)}/devices/${encodeURIComponent(id)}`, { method: "DELETE" });
+  loadProfile();
+};
+$("add-btn").onclick = () => { $("add-form").hidden = false; $("d-name").focus(); };
+$("d-cancel").onclick = () => { $("add-form").hidden = true; $("add-form").reset(); $("d-status").textContent = ""; };
+$("add-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const manual = $("d-manual").value.trim();
+  $("d-save").disabled = true;
+  $("d-status").textContent = manual ? "Saving and reading the manual (this can take a minute)…" : "Saving…";
+  try {
+    const r = await fetch(`/users/${encodeURIComponent(USER)}/devices`, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: $("d-name").value.trim(), kind: $("d-kind").value, brand: $("d-brand").value.trim(),
+                             model: $("d-model").value.trim() || $("d-kind").value, manual_url: manual }) });
+    const out = await r.json();
+    if (out.manual?.error) { $("d-status").textContent = "Saved, but the manual couldn't be read: " + out.manual.error; }
+    else { $("add-form").reset(); $("add-form").hidden = true; $("d-status").textContent = ""; }
+    loadProfile();
+  } catch (err) { $("d-status").textContent = "Couldn't save: " + err.message; }
+  finally { $("d-save").disabled = false; }
+};
+$("family-form").onsubmit = async (e) => {
+  e.preventDefault();
+  await fetch(`/users/${encodeURIComponent(USER)}/family`, { method: "PUT", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ name: $("f-name").value.trim() || "your family", phone: $("f-phone").value.trim() }) });
+  $("f-status").textContent = "Saved."; setTimeout(() => ($("f-status").textContent = ""), 2000);
+};
+
+/* ---------------- chat */
+$("examples").innerHTML = EXAMPLES.map((x) => `<button type="button" class="example">${esc(x)}</button>`).join("");
+$("examples").onclick = (e) => { if (e.target.classList.contains("example")) send({ text: e.target.textContent }); };
+
+function add(html, cls) {
+  const el = document.createElement("div");
+  el.className = "msg " + cls;
+  el.innerHTML = `<div class="bubble">${html}</div>`;
+  $("messages").appendChild(el);
+  $("thread").scrollTop = $("thread").scrollHeight;
+  return el;
+}
+function clearButtons() { document.querySelectorAll(".yn, .reply-q").forEach((b) => b.remove()); }
+
+function showReply(r) {
+  const cls = "techie" + (r.status === "escalated" ? " escalated" : r.status === "active" ? "" : " done");
+  let html = (r.status === "active" && r.step ? `<span class="step-label">Step ${r.step}</span>` : "") + esc(r.message);
+  if (r.family_summary) html += `<span class="family-note">For your family: ${esc(r.family_summary)}</span>`;
+  if (r.status === "active") {
+    html += `<div class="reply-q">${esc(r.question)}</div>
+      <div class="yn"><button class="yes" data-w="1">Yes</button><button class="no" data-w="0">No</button></div>`;
+    sessionId = r.session_id;
+  } else {
+    sessionId = "";  // the next message starts a new problem
+  }
+  add(html, cls);
+  loadProfile();  // the agent may have remembered a new device
+}
+$("messages").addEventListener("click", (e) => {
+  const w = e.target.dataset?.w;
+  if (w !== undefined && !busy) send({ worked: w === "1", label: w === "1" ? "Yes" : "No" });
+});
+
+async function send({ text = "", worked = null, label = "" }) {
+  if (busy) return;
+  if (!text && worked === null) return;
+  busy = true; $("send").disabled = true;
+  document.querySelector(".hello")?.remove(); $("examples").innerHTML = "";
+  clearButtons();
+  add(esc(label || text), "her");
+  const working = add(`<span class="dots">Thinking</span>`, "techie working");
+  startTurn();
+  try {
+    const res = await fetch("/chat", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text, user: USER, session_id: sessionId, worked }) });
+    if (!res.ok) throw new Error("the server said " + res.status);
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let nl;
+      while ((nl = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, nl); buf = buf.slice(nl + 1);
+        if (!line.trim()) continue;
+        const e = JSON.parse(line);
+        if (e.type === "event") {
+          laneEvent(e);
+          const f = FRIENDLY[`${e.agent}:${e.event}`] || FRIENDLY[`${e.agent}:${e.event}:${e.detail}`];
+          if (f) working.querySelector(".bubble").innerHTML = `<span class="dots">${esc(f)}</span>`;
+        } else if (e.type === "reply") { working.remove(); showReply(e); }
+        else if (e.type === "error") { working.remove(); add(esc(e.message), "techie error"); }
+      }
+    }
+  } catch (err) {
+    working.remove();
+    add(esc("I couldn't reach Techie (" + err.message + "). Is the server running?"), "techie error");
+  } finally { busy = false; $("send").disabled = false; endTurn(); $("text").focus(); }
+}
+$("composer").onsubmit = (e) => { e.preventDefault(); const t = $("text").value.trim(); if (t) { $("text").value = ""; send({ text: t }); } };
+$("text").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("composer").requestSubmit(); } });
+
+/* ---------------- agents panel */
+$("watch").onclick = () => {
+  const on = $("watch").getAttribute("aria-pressed") !== "true";
+  $("watch").setAttribute("aria-pressed", on);
+  $("panel").hidden = !on;
+  document.body.classList.toggle("panel-open", on);
+};
+const lanes = {};
+let turn = 0;
+function startTurn() {
+  turn++;
+  if (turn === 1) $("lanes").innerHTML = "";
+  for (const l of Object.values(lanes)) l.el.classList.remove("active");
+}
+function endTurn() { for (const l of Object.values(lanes)) { l.el.classList.remove("active"); } }
+function lane(agent) {
+  if (!lanes[agent]) {
+    const el = document.createElement("div");
+    el.className = "lane";
+    el.innerHTML = `<header><span class="dot"></span><b>${esc(agent)}</b><div class="role">${esc(ROLE[agent] || "")}</div></header><div class="evs"></div>`;
+    $("lanes").appendChild(el);
+    lanes[agent] = { el, turn: 0 };
+    $("lane-count").textContent = Object.keys(lanes).length + " helpers";
+  }
+  return lanes[agent];
+}
+function kindOf(e) {
+  if (e.agent === "Guardrail") return e.event === "rejected" ? "bad" : "guard";
+  if (e.event === "start") return "start";
+  if (e.event === "tool") return "tool";
+  if (e.event === "rejected") return "bad";
+  if (e.event === "approved") return "good";
+  return "done";
+}
+function pretty(detail) {
+  try { const o = JSON.parse(detail); return typeof o === "string" ? o : JSON.stringify(o, null, 1); } catch { return detail; }
+}
+function laneEvent(e) {
+  const l = lane(e.agent);
+  if (l.turn !== turn) {
+    l.turn = turn;
+    l.el.querySelector(".evs").insertAdjacentHTML("beforeend", `<div class="hint">turn ${turn}</div>`);
+  }
+  l.el.classList.add("active");
+  if (e.event === "done") l.el.classList.add("finished");
+  const d = document.createElement("div");
+  const text = pretty(e.detail || "");
+  d.className = "ev " + kindOf(e) + (text.length > 220 ? " long" : "");
+  d.innerHTML = `<span class="k">${esc(e.event)}</span>${esc(text)}`;
+  d.onclick = () => d.classList.toggle("open");
+  l.el.querySelector(".evs").appendChild(d);
+  l.el.querySelector(".evs").lastChild.scrollIntoView({ block: "nearest" });
+}
+
+loadProfile();
+$("text").focus();
+</script>
+</body>
+</html>

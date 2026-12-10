@@ -1,0 +1,133 @@
+"""Guardrails, in code: no agent can talk its way past these.
+
+1. Danger words in what she says (smoke, sparks...) stop everything at once.
+2. Plan steps that are unsafe or risky for her (opening the case, factory reset...) end the plan:
+   when she reaches one, Techie calls family instead.
+3. Too many failed troubleshooting steps, or being stuck on one how-to step, calls family.
+4. Simplified messages must pass hard checks (length, jargon, one action) before the critic sees them.
+"""
+
+import re
+from dataclasses import dataclass
+
+from . import config
+from .state import Session
+
+DANGER = re.compile(
+    r"\b(smoke|smoking|smell(s|ing)? (like )?burn|burning|spark(s|ing)?|fire(?! ?(tv|stick|tablet|cube))|flames?|melt(ed|ing)?|"
+    r"swollen|bulg(e|ing)|puff(ed|y)|shock(ed)?|electrocut\w*|wet|water|spill(ed)?|dropped in|cracked screen|"
+    r"too hot|very hot|hot to (the )?touch)\b",
+    re.I,
+)
+
+UNSAFE_STEP = [
+    (re.compile(r"\b(open|remove|unscrew|take off)\b.{0,40}\b(back|case|casing|cover|panel|housing)\b", re.I),
+     "it means opening the device"),
+    (re.compile(r"\bscrewdriver|solder|multimeter\b", re.I), "it needs tools"),
+    (re.compile(r"\b(wiring|exposed wires?|bare wires?|cut the (cord|wire|cable)|strip the wire|fuse|breaker|"
+                r"circuit|outlet cover|electrical panel)\b", re.I),
+     "it involves electrical wiring"),
+    (re.compile(r"\b(factory (data )?reset|reset all (content|settings)|erase all|wipe (the )?(phone|device)|"
+                r"master reset|restore to factory)\b", re.I),
+     "it would erase her things"),
+    (re.compile(r"\b(firmware|bios|recovery mode|developer (mode|options)|safe mode|bootloader|adb)\b", re.I),
+     "it needs advanced settings"),
+    (re.compile(r"\b(buy|purchase|replace the (tv|phone|device)|repair shop|technician|warranty claim)\b", re.I),
+     "it means buying or repairing something"),
+    (re.compile(r"\b(apple id|google account|account) password|enter (your|the) password|verification code\b", re.I),
+     "it needs passwords or account codes"),
+    (re.compile(r"\b(credit card|debit card|card number|bank (account|details)|social security|ssn|"
+                r"date of birth|personal (information|details))\b", re.I),
+     "it means giving personal information to an app or website"),
+    (re.compile(r"\b(contact|call|phone|reach out to)\b.{0,40}\b(support|customer (service|care)|service cent(er|re)|"
+                r"manufacturer|helpline)\b|\b(repair|professional) service\b", re.I),
+     "it needs a repair service"),
+]
+
+# Things she might say that mean a scam or a hacked device: never walk her through these alone.
+SCAM = re.compile(
+    r"\b(virus|hacked|hacker|scam|malware|someone (called|is controlling)|remote access|gift cards?|"
+    r"pop-?up (says|said|saying)|locked my (phone|computer)|pay to unlock|microsoft called|apple called)\b",
+    re.I,
+)
+
+JARGON = re.compile(
+    r"\b(settings menu|toggle|swipe left|swipe right|interface|firmware|reboot|cache|router|wi-?fi network|"
+    r"ssid|bluetooth pairing|hdmi|input source|navigate|icon|tap and hold|long[- ]press|drop-?down|tab|"
+    r"cellular|ui|app drawer|notification shade|configure|sync|update the os)\b",
+    re.I,
+)
+
+
+@dataclass
+class Decision:
+    action: str  # "done", "fixed", "next", "retry", "escalate"
+    reason: str = ""
+
+
+def danger_in(text: str) -> str:
+    if m := DANGER.search(text or ""):
+        return f"she mentioned '{m.group(0)}', which could be dangerous"
+    if m := SCAM.search(text or ""):
+        return f"she mentioned '{m.group(0)}', which could be a scam or a hacked device"
+    return ""
+
+
+def unsafe_reason(step: str) -> str:
+    for pattern, why in UNSAFE_STEP:
+        if pattern.search(step):
+            return why
+    return ""
+
+
+def cut_plan(plan: list[str]) -> tuple[list[str], str]:
+    """Keep the steps up to the first unsafe one. Returns the safe steps and why it was cut."""
+    for i, step in enumerate(plan):
+        why = unsafe_reason(step)
+        if why:
+            return plan[:i], f"the next step would be '{step}', and {why}"
+    return plan, ""
+
+
+def decide(s: Session, worked: bool, note: str) -> Decision:
+    """What happens after she taps Yes or No."""
+    if d := danger_in(note):
+        return Decision("escalate", d)
+    last = s.cursor + 1 >= len(s.plan)
+    if worked:
+        if s.asks_fixed():
+            return Decision("fixed")
+        if last:
+            # A how-to is finished; a troubleshooting plan that ends on a preparation step is not.
+            return Decision("done") if s.kind == "howto" else Decision(
+                "escalate", s.escalation_reason or "every simple fix has been tried and none worked")
+        return Decision("next")
+
+    if not s.asks_fixed():
+        # She could not do the step itself.
+        if s.tries < config.MAX_TRIES_PER_STEP:
+            return Decision("retry", "she is stuck on this step; try explaining it differently")
+        return Decision("escalate", f"she could not finish step {s.cursor + 1} after {s.tries} tries")
+
+    # A fix was tried and the problem is still there. The current attempt is already marked.
+    failed = sum(1 for a in s.attempts if a.outcome == "didnt" and s.checks[a.step - 1])
+    if failed >= config.MAX_TROUBLESHOOT_STEPS:
+        return Decision("escalate", f"{failed} things were tried and none of them worked")
+    if s.cursor + 1 >= len(s.plan):
+        return Decision("escalate", s.escalation_reason or "every simple fix has been tried and none worked")
+    return Decision("next")
+
+
+def check_message(text: str) -> list[str]:
+    """Hard checks on a simplified message. Empty list means it passed."""
+    problems = []
+    words = len(text.split())
+    if words > config.MAX_WORDS:
+        problems.append(f"too long: {words} words, keep it under {config.MAX_WORDS}")
+    if m := JARGON.search(text):
+        problems.append(f"uses the jargon word '{m.group(0)}'; describe what she sees instead")
+    if re.search(r"\b(and then|after that|next,|and also|once you'?ve)\b", text, re.I):
+        problems.append("gives more than one action; give only the first one")
+    if unsafe_reason(text):
+        problems.append("tells her to do something unsafe")
+    return problems
