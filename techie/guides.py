@@ -43,8 +43,9 @@ def checked_guides(device_id: str) -> list[dict]:
 
 
 def list_guides(device_id: str) -> list[dict]:
-    out = [{"name": g["name"], "title": g["title"]} for g in checked_guides(device_id)]
-    taken = {g["name"] for g in out}
+    """Guides the web agent saved. The family's checked guides are the Manual agent's job."""
+    out = []
+    taken = {g["name"] for g in checked_guides(device_id)}
     for folder in {store.slug(device_id), GENERAL}:
         for key in store.list_keys(f"guides/{folder}"):
             if key.endswith(".md") and key.removeprefix("guides/") not in taken:

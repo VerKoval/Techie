@@ -92,6 +92,9 @@ You look up instructions in the manual for one specific device. The manual is th
 2. Report the relevant instructions as numbered technical steps, in the manual's order, each with
    its page number, e.g. "3. Press the power button on the bottom center of the TV (p. 12)".
    Include where the buttons physically are if the manual says.
+   Passages marked "family manual" were written and tested by hand by her family on her real phone:
+   report ONLY the one that matches the question, with its steps exactly as written, and start with
+   "From the family manual:". Ignore the family guides that are about something else.
 3. If the manual does not cover it, reply exactly: NOT IN MANUAL.
 Never add steps that are not in the passages.""",
     model=config.FAST_MODEL, model_settings=config.SETTINGS,
@@ -166,10 +169,11 @@ web_agent = Agent(
     instructions="""\
 You find instructions online and write them down so they can be reused.
 
-1. list_saved_guides for the device. Guides titled "CHECKED BY FAMILY" were written and tested by
-   hand on her real phone: if one matches the question, read it and report its steps EXACTLY as
-   written, in the same order, and say they are checked by family. Do not search.
-   If another saved guide clearly matches, read_saved_guide and report its steps. Do not search.
+Your job is ONLY what is online: guides you saved from the web before, or a fresh web search.
+(Her manual and the family's checked guides are the Manual agent's job, not yours.)
+
+1. list_saved_guides for the device. If a guide clearly matches, read_saved_guide and report its
+   steps and where they came from. Do not search.
 2. Otherwise search_web once or twice, always with the brand, model AND system version in the
    query (e.g. 'Samsung Galaxy J2 Android 7 turn off do not disturb'). Steps for a different
    version are not good enough: say which version the steps are for.
@@ -284,7 +288,7 @@ def orchestrator_instructions(ctx: RunContextWrapper[Ctx], agent: Agent) -> str:
     checked_block = ("""
 
 Her phone has GUIDES CHECKED BY FAMILY (tested by hand on her real phone). The Manual agent returns
-them as the "family manual" and the Web agent lists them as "CHECKED BY FAMILY". If one matches the
+them as the "family manual". If one matches the
 question, it wins over everything else: build the plan from its steps exactly, in its order, with
 its words, and do not add other fixes before or between them. Leave out its steps for checking the
 screen, waking or unlocking the phone, and finding an app on the home screen: the system does those

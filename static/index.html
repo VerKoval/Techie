@@ -20,7 +20,6 @@
          background: radial-gradient(circle at 1px 1px, rgba(35,40,58,.07) 1px, transparent 0) 0 0/22px 22px, var(--bg);
          font: 21px/1.5 "Nunito", "Segoe UI", system-ui, sans-serif;
          display: grid; grid-template-columns: 310px 1fr; }
-  body.panel-open { grid-template-columns: 310px 1fr var(--panel-w); }
   h1, .brand-name, .side-head h2, .display { font-family: "Fraunces", Georgia, serif; }
   button { font: inherit; cursor: pointer; border: 0; border-radius: 16px; transition: transform .12s, box-shadow .15s, background .15s; }
   button:hover:not(:disabled) { transform: translateY(-1px); }
@@ -140,9 +139,16 @@
                          box-shadow: 0 3px 0 var(--teal-2); }
 
   /* ---------- agents panel */
-  #panel { border-left: 2px solid var(--line); background: #fffdf8; height: 100vh; display: flex; flex-direction: column;
+  #panel { position: fixed; top: 70px; right: 20px; width: min(920px, 72vw); height: min(640px, 80vh);
+           min-width: 320px; min-height: 240px; max-width: 98vw; max-height: 96vh; resize: both; overflow: hidden;
+           z-index: 50; border: 2px solid #d9cdf5; border-radius: 22px; background: #fffdf8;
+           box-shadow: 0 24px 60px -18px rgba(35,40,58,.45); display: flex; flex-direction: column;
            font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; }
-  #panel .ph { font: 700 20px "Fraunces", Georgia, serif; color: var(--ink); padding: 18px 16px 6px; display: flex; justify-content: space-between; align-items: baseline; }
+  #panel[hidden] { display: none; }
+  #panel .ph { font: 700 20px "Fraunces", Georgia, serif; color: var(--ink); padding: 14px 16px 6px; display: flex; justify-content: space-between; align-items: baseline;
+               cursor: move; user-select: none; gap: 12px; }
+  #panel .ph .grip { font: 700 13px "Nunito", system-ui, sans-serif; color: var(--soft); margin-right: auto; padding-left: 4px; }
+  #panel .ph .close { background: none; color: var(--soft); font-size: 22px; padding: 0 6px; line-height: 1; }
   #panel .ph #lane-count { font: 700 13px "Nunito", system-ui, sans-serif; color: var(--soft); }
   .legend { padding: 0 16px 10px; font-family: "Nunito", system-ui, sans-serif; color: #8b8680; display: flex; gap: 10px; flex-wrap: wrap; }
   .legend i { font-style: normal; }
@@ -272,7 +278,7 @@
 </main>
 
 <section id="panel" hidden>
-  <div class="ph"><span>The helpers at work</span><span id="lane-count"></span></div>
+  <div class="ph" id="panel-head" title="Drag to move. Drag the bottom-right corner to resize."><span>The helpers at work</span><span class="grip">⠿ drag to move · corner to resize</span><span id="lane-count"></span><button class="close" id="panel-close" aria-label="Close">×</button></div>
   <div class="legend"><i style="color:#b8afa3">■ start</i><i style="color:#c99a1e">■ tool</i><i style="color:#4fbf7f">■ done / approved</i><i style="color:#e0786c">■ rejected</i><i style="color:#8a63d2">■ guardrail</i><i>click a box to expand</i></div>
   <div id="lanes"><div class="hint">Ask something; each helper gets a column as it starts.</div></div>
 </section>
@@ -310,14 +316,14 @@ document.getElementById("big-mascot").innerHTML = mascot(170);
 document.getElementById("hero-devices").innerHTML = ["phone", "tv", "tablet", "computer"].map((k) => `<span class="k-${k} pic-bg">${deviceSvg(k)}</span>`).join("");
 const ROLE = {
   "Orchestrator": "routes the question, plans the steps", "Manual agent": "reads her device manuals",
-  "Web agent": "official help pages + saved guides", "Simplifier": "one plain step at a time",
+  "Web agent": "web search + guides it saved", "Simplifier": "one plain step at a time",
   "Critic": "is it simple and safe?", "Listener": "reads what she typed", "Guardrail": "code: when to stop",
 };
 // What she sees in the chat while they work.
 const FRIENDLY = {
   "Orchestrator:start": "Working out which device you mean", "Orchestrator:tool:remember_device": "Remembering your device",
-  "Manual agent:start": "Reading your manual", "Web agent:start": "Checking the official help pages",
-  "Web agent:read_guide": "Found instructions I saved before", "Web agent:search_web": "Searching the official help pages",
+  "Manual agent:start": "Reading your manual", "Web agent:start": "Looking online",
+  "Web agent:read_guide": "Found instructions I saved before", "Web agent:search_web": "Searching the web",
   "Web agent:save_guide": "Saving these instructions for next time", "Simplifier:start": "Writing it simply",
   "Critic:rejected": "Making it clearer", "Listener:start": "Reading your message",
 };
@@ -453,12 +459,31 @@ $("composer").onsubmit = (e) => { e.preventDefault(); const t = $("text").value.
 $("text").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("composer").requestSubmit(); } });
 
 /* ---------------- agents panel */
-$("watch").onclick = () => {
-  const on = $("watch").getAttribute("aria-pressed") !== "true";
+const showPanel = (on) => {
   $("watch").setAttribute("aria-pressed", on);
   $("panel").hidden = !on;
-  document.body.classList.toggle("panel-open", on);
 };
+$("watch").onclick = () => showPanel($("watch").getAttribute("aria-pressed") !== "true");
+$("panel-close").onclick = () => showPanel(false);
+// Drag the panel by its title bar, kept inside the window.
+(() => {
+  const panel = $("panel"), head = $("panel-head");
+  let dx = 0, dy = 0, dragging = false;
+  head.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    const r = panel.getBoundingClientRect();
+    dragging = true; dx = e.clientX - r.left; dy = e.clientY - r.top;
+    panel.style.right = "auto"; panel.style.left = r.left + "px"; panel.style.top = r.top + "px";
+    head.setPointerCapture(e.pointerId);
+  });
+  head.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const x = Math.min(Math.max(e.clientX - dx, 0), innerWidth - 120);
+    const y = Math.min(Math.max(e.clientY - dy, 0), innerHeight - 50);
+    panel.style.left = x + "px"; panel.style.top = y + "px";
+  });
+  head.addEventListener("pointerup", () => { dragging = false; });
+})();
 const lanes = {};
 let turn = 0;
 function startTurn() {
