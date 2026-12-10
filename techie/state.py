@@ -29,7 +29,9 @@ class Session:
     checks: list[bool] = field(default_factory=list)  # per step: ask "is it fixed?" (True) or "did you do it?"
     expects: list[str] = field(default_factory=list)  # per step: what she should see right after it
     tests: list[str] = field(default_factory=list)  # per step: how she tests a fix ("Is there a picture now?")
+    depths: list[int] = field(default_factory=list)  # per step: 0 = as planned, 1+ = broken down after she was stuck
     device_kind: str = ""  # phone, tv... decides how to ask what she sees
+    screen: str = ""  # the last screen she actually described
     sources: list[str] = field(default_factory=list)
     cursor: int = 0  # index into plan of the step she is on
     tries: int = 0  # times she has been shown the current step

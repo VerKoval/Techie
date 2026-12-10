@@ -31,6 +31,7 @@ DATA_DIR = os.environ.get("TECHIE_DATA_DIR", os.path.join(os.path.dirname(os.pat
 # Guardrail limits.
 MAX_TROUBLESHOOT_STEPS = 6  # "something is broken": after this many failed steps, call family
 MAX_TRIES_PER_STEP = 2  # "how do I": if she is stuck on one step this many times, call family
+MAX_DEPTH = 3  # how many times one step can be broken down smaller before Techie calls family
 MAX_DETOURS = 3  # times she can get lost in one conversation before Techie calls family
 MAX_REWRITES = 2  # simplifier/critic rounds before the safest fallback wording is used
 MAX_WORDS = 30

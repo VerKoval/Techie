@@ -129,6 +129,8 @@ def check_message(text: str) -> list[str]:
         problems.append(f"uses the jargon word '{m.group(0)}'; describe what she sees instead")
     if re.search(r"\b(and then|after that|next,|and also|once you'?ve)\b", text, re.I):
         problems.append("gives more than one action; give only the first one")
+    if m := re.search(r"\b(dear|sweetie|honey|darling|love|(take )?a (deep )?breath|don'?t worry|you('re| are) doing (so |really )?\w+|good job|well done so far)\b", text, re.I):
+        problems.append(f"talks down to her ('{m.group(0)}'); just give the step")
     if unsafe_reason(text):
         problems.append("tells her to do something unsafe")
     return problems

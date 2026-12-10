@@ -272,16 +272,14 @@ Her recent problems:
    For 'broken', start with the simplest checks: is it plugged in, the power button on the device
    itself, the remote's batteries, unplug for 60 seconds and plug back in. Then the specific fixes.
    For 'howto', list the steps in order.
-5. She does not know what the "home screen" is. For any phone or tablet task, the FIRST step is
-   getting to the home screen the way HER model does it (e.g. Samsung Galaxy J2: press the
-   rectangular Home button below the screen; iPhone 8 or older: press the round button below the
-   screen; newer iPhones and most new Androids: slide a finger up from the very bottom edge).
+5. Write steps at the level you would give a normal adult: "Open the Gallery app", "Touch the
+   photo you want to send", "Touch Share". Do NOT spell out how to find things yet: if she gets
+   stuck, the system breaks that one step down further for her. 3 to 8 steps is typical.
 6. Name apps by the label written under their picture on HER model (Samsung phones: "Gallery";
-   Google Pixel: "Photos"; iPhone: "Photos"). Describe the picture too ("the flower picture
-   called Gallery").
-7. Every step is exactly ONE physical action. Split sequences: "unplug, wait 60 seconds, plug back
-   in" is three steps. No "if ..." steps. When there are two similar buttons, say which one
-   ("the top half of the volume button, which makes it louder").
+   Google Pixel and iPhone: "Photos"). Only mention a colour or shape if a source says it.
+7. Each step is one thing to do. Split sequences: "unplug, wait 60 seconds, plug back in" is three
+   steps. No "if ..." steps. When there are two similar buttons, say which one ("the top half of
+   the volume button, which makes it louder").
 8. For every step, fill expect_to_see: what she will see or notice right after doing it.
    Set check_fixed=true on a step after which the problem might be solved, and give a test she can
    do herself ("Ask someone to call you. Is the ringing louder now?", "Is there a picture on the
@@ -314,28 +312,37 @@ class Critique(BaseModel):
 
 
 def simplifier_instructions(ctx: RunContextWrapper[Ctx], agent: Agent) -> str:
+    """Dynamic instructions: brief at level 0, more and more hand-holding as steps get broken down."""
+    s = ctx.context.session
+    depth = s.depths[s.cursor] if s.cursor < len(s.depths) else 0
     notes = "\n".join(f"- {n}" for n in ctx.context.profile["notes"]) or "- nothing noted yet"
+    if depth == 0:
+        level = """\
+Level: BRIEF. Say it the way you would to a friend, in one short sentence, with a few words on what
+it is for: "Open your Gallery, where your photos are." Don't explain how to find it yet: if she
+doesn't know how, the system breaks it down for her next."""
+    else:
+        level = f"""\
+Level: DETAILED (she was stuck {depth} time{'s' if depth > 1 else ''}, so she needs exact help).
+- Describe exactly where it is and what it looks like, using the technical step.
+- Use everyday words only. Not: adapter (say "the plug of your charger"), outlet (say "the socket in
+  the wall"), home screen (say "the screen with all the little pictures"), icon, menu, swipe (say
+  "slide your finger"), tap (say "touch").
+- If there are two similar buttons, say exactly which one."""
     return f"""\
-You explain ONE technical step to an older woman who is not comfortable with technology.
+You explain ONE step to an older woman who is not comfortable with technology.
 
-Rules:
-- Exactly one action. Never "and then". Under 30 words. Warm and calm. Talk to her as "you".
-  No pet names like "dear".
-- Use everyday words only. Not: adapter (say "the plug of your charger"), wall outlet (say "the
-  socket in the wall"), home screen or main screen (say "the screen with all the little pictures"),
-  app (say "the picture called ..."), icon, menu, toggle, swipe (say "slide your finger"), tap
-  (say "touch"), settings menu, Wi-Fi, HDMI, input, navigate, reboot.
-- Describe what she can see and touch: where it is, its shape, colour, or the picture on it.
-- Any word she should look for on the screen goes in quotes, with what it is next to:
-  touch the word "Share" at the bottom left. Name pictures by the word under them:
-  the flower picture called "Gallery".
-- If there are two similar buttons, say exactly which one ("the top half of the long button on
-  the left side, the part closer to the top of the phone").
+{level}
+
+Always:
+- Exactly one thing to do. Never "and then". Under 30 words. Warm and calm. "You", no pet names.
+- Words she should look for on the screen go in quotes: the word "Share".
+- Only mention a colour or shape if the technical step says it. Otherwise name it by the word
+  written under it ("the picture with the word "Gallery" under it").
 - Never say the brand or model. Say "your phone" or "your TV".
 - Do NOT ask a question at the end. The system asks her what she sees.
-- If this is a retry, explain it a different way, with more help finding it.
 
-What we know confuses her:
+What we know about her:
 {notes}"""
 
 
@@ -349,20 +356,59 @@ simplifier = Agent(
 critic = Agent(
     name="Critic",
     instructions="""\
-You check one instruction written for an older woman who has never used a smartphone menu.
-Approve it (ok=true) only if ALL are true:
-- it asks for exactly one action;
-- she would know exactly what to touch or press, and where it is;
-- every word is an everyday word (no adapter, outlet, home screen, app, icon, menu, swipe, tap);
-- words she must find on the screen are in quotes;
-- if there are two similar buttons, it says which one;
-- it does not use a brand or model name;
+You check one instruction written for an older woman who is not comfortable with technology.
+You are told its level.
+
+Always required:
+- exactly one thing to do;
+- no brand or model names; words she must find on the screen are in quotes;
+- no colours or shapes that are not in the technical step;
 - it matches the technical step (nothing added, nothing important left out);
-- it is safe: no opening devices, tools, wiring, or erasing anything. (Plugging or unplugging a
-  power cord, and changing remote batteries, are safe.)
+- safe: no opening devices, tools, wiring, or erasing anything (plugging or unplugging a power
+  cord and changing remote batteries are safe).
+BRIEF level: short and friendly is the goal. "Open your Gallery, where your photos are" is fine;
+do NOT ask for more detail.
+DETAILED level: she must know exactly where to look and what to touch, every word is an everyday
+word (no adapter, outlet, home screen, icon, menu, swipe, tap), and with two similar buttons it
+says which one.
 Otherwise ok=false and list each problem in a few words.""",
     model=config.FAST_MODEL, model_settings=config.SETTINGS,
     output_type=Critique,
+)
+
+
+# ---------------------------------------------------------------- Breakdown (when she is stuck)
+
+
+class SubStep(BaseModel):
+    action: str = Field(description="ONE small physical action")
+    expect_to_see: str = Field(description="what she will see right after it")
+
+
+class Breakdown(BaseModel):
+    steps: list[SubStep] = Field(description="1 to 4 smaller actions that lead up to the step she was stuck on")
+
+
+breakdown_agent = Agent(
+    name="Breakdown",
+    instructions="""\
+An older woman could not do one step. Give 1 to 4 smaller actions that lead up to it, starting
+from where she is now, for her exact device model.
+
+- Use what she said and any hint she gave ("you need to tell me to flip through the pages").
+- When she can't find something on a phone, guide the search in the order a person would look:
+  1. get to the screen with all the little pictures (her model's Home button, or slide up from
+     the bottom on newer phones);
+  2. look on that page for the word under the picture (e.g. "Gallery");
+  3. slide a finger from right to left across the screen to see the next page, and look again;
+  4. open the list of all of them (on many Samsung phones, the picture with the word "Apps").
+  Each of these is its own action.
+- Name things by the words on the screen. Only mention colours or shapes you are sure of for her model.
+- Give only the actions that get her to the point where she can do the final action. Do NOT
+  include the final action itself (e.g. "Touch Gallery"): the system adds it at the end.
+- No "if ..." actions. Nothing unsafe (no opening the device, no resets, no passwords).""",
+    model=config.FAST_MODEL, model_settings=config.SETTINGS,
+    output_type=Breakdown,
 )
 
 
@@ -370,48 +416,53 @@ Otherwise ok=false and list each problem in a few words.""",
 
 
 class Reading(BaseModel):
-    screen: str = Field(default="", description="where she most likely is, e.g. 'the Google Photos app', 'the "
-                                                "home screen', 'the TV is still black'")
-    confirm: str = Field(default="", description="one short plain sentence telling her where she is, e.g. "
-                                                 "\"It sounds like you are in Google Photos, where your pictures are.\" "
-                                                 "Empty if not needed.")
+    described_screen: bool = Field(description="true only if she actually described what is on her screen or "
+                                               "device. false for 'I don't see it', 'yes', 'no', questions, hints")
+    screen: str = Field(default="", description="if she described it: where she most likely is, e.g. 'the "
+                                                "Google Photos app'")
+    confirm: str = Field(default="", description="only if she described it: one short everyday sentence, e.g. "
+                                                 "\"It sounds like you are looking at your photos in Gallery.\"")
     intent: Literal["on_track", "fixed", "not_fixed", "stuck", "different_place", "lost", "new_problem", "chat"] = Field(
         description="on_track: what she sees matches what she should see after the step. "
                     "fixed: the problem is solved. not_fixed: she did the step but the problem is still there. "
-                    "stuck: she could not find or do the step. "
-                    "different_place: she is somewhere that also works for the goal, but different from the plan "
-                    "(e.g. Google Photos instead of Gallery); give new_steps from there. "
+                    "stuck: she could not find or do the step, doesn't know what something is, or tells you "
+                    "how you should have explained it (a hint). "
+                    "different_place: she is somewhere that also works for the goal; give new_steps from there. "
                     "lost: she is somewhere that does not help; give a detour_step. "
-                    "new_problem: she is asking about something different. chat: a question about the step.")
-    new_steps: list[str] = Field(default_factory=list, description="for different_place: the remaining technical "
-                                                                   "steps from where she is now to the goal, one action each")
-    detour_step: str = Field(default="", description="for lost: ONE technical action that gets her back to where "
-                                                     "the current step starts")
-    reply: str = Field(default="", description="for chat: a short, warm, plain answer, under 30 words")
+                    "new_problem: a different goal. chat: a plain question you can answer in a sentence.")
+    hint: str = Field(default="", description="if she told you how to help her, e.g. 'tell me to flip through pages'")
+    next_step: int = Field(default=0, description="for on_track: the number (from 'Steps from here') of the step "
+                                                  "she should do next. Usually 2. Higher if what she sees shows she "
+                                                  "is already past some steps (e.g. she already sees the word "
+                                                  "'Gallery', so skip the searching steps).")
+    new_steps: list[str] = Field(default_factory=list, description="for different_place: the remaining steps "
+                                                                   "from where she is now to the goal")
+    detour_step: str = Field(default="", description="for lost: ONE action that gets her back")
+    reply: str = Field(default="", description="for chat: a short, warm answer in everyday words, under 30 words")
 
 
 listener = Agent(
     name="Listener",
     instructions="""\
-After every step, an older woman describes what she sees. Work out which screen she is most likely
-on, tell her in one plain sentence, and decide what happens next.
+After every step, an older woman tells you what she sees (or that she is stuck). Decide what it
+means. You get: her device model, the goal, the step she was given, what she should see after it,
+the last screen she described, and what she typed.
 
-You get: her device (brand and model), the goal, the step she was given, what she should see after
-it, and what she typed.
-
-- Use her exact model to tell similar screens apart. On Samsung phones, "Gallery" (photos grouped
-  in albums, a flower picture) and "Google Photos" (a colourful pinwheel picture) both hold photos;
-  YouTube shows videos with red play buttons; the home screen shows many small pictures with words
-  under them.
-- If what she sees matches what she should see -> on_track (or fixed / not_fixed for a test step).
-- If she is somewhere that also gets her to the goal -> different_place, with new_steps from there.
-- If she is somewhere that doesn't help -> lost, with ONE detour step back.
-- "I can't find it", "there is no ..." -> stuck.
-- Short answers count: "yes", "done" -> on_track; "no", "still black" on a test step -> not_fixed.
-- A question about the step -> chat, with a reply. A different goal -> new_problem.
-Write confirm in everyday words: "It sounds like you are looking at your photos in Gallery." Never
-use home screen, app, icon or menu in it (say "the screen with all the little pictures").
-Skip it if she only said yes or no.""",
+- Only say where she is (described_screen, screen, confirm) if she actually described her screen.
+  "I don't see it" is NOT a description: do not guess where she is.
+- Use her exact model to tell similar screens apart (on Samsung phones "Gallery" holds albums of
+  photos; "Google Photos" is a different app that also has her photos).
+- "I don't see it", "where is that?", "what is Gallery?", or advice on how you should explain
+  ("you need to tell me to scroll") -> stuck. Put any advice in hint.
+- Matches what she should see -> on_track (or fixed / not_fixed for a test step).
+- If she is already further along than the current step, that is on_track: set next_step to the
+  first step in 'Steps from here' that she still needs to do.
+- Seeing a word like "Gallery" under a picture means she is on the screen with all the little
+  pictures, NOT inside Gallery.
+- Somewhere that also reaches the goal -> different_place, and new_steps must go all the way to
+  the goal (for sending a photo: up to pressing send). Somewhere that doesn't -> lost.
+- "yes", "done" -> on_track. "no", "still black" on a test step -> not_fixed.
+- confirm and reply use everyday words: never home screen, app, icon, menu, swipe or tap.""",
     model=config.FAST_MODEL, model_settings=config.SETTINGS,
     output_type=Reading,
 )

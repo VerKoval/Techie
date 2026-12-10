@@ -17,7 +17,8 @@ from typing import Callable
 from agents import Runner
 
 from . import config, guardrails, memory
-from .agents_def import HOOKS, Ctx, Critique, Plan, Reading, Simple, critic, listener, orchestrator, simplifier
+from .agents_def import (HOOKS, Breakdown, Ctx, Critique, Plan, Reading, Simple, breakdown_agent, critic, listener,
+                         orchestrator, simplifier)
 from .state import Attempt, Session
 
 Listener = Callable[[dict], None] | None
@@ -75,7 +76,9 @@ async def _simplify(ctx: Ctx, retry: bool, context_note: str = "") -> str:
         if problems:
             ctx.log("Guardrail", "rejected", {"draft": draft, "problems": problems})
         else:
-            c = await Runner.run(critic, f"Technical step: {step}\nInstruction for her: {draft}", context=ctx,
+            level = "DETAILED" if (s.depths[s.cursor] if s.cursor < len(s.depths) else 0) else "BRIEF"
+            c = await Runner.run(critic, f"Level: {level}\nTechnical step: {step}\nInstruction for her: {draft}",
+                                 context=ctx,
                                  hooks=HOOKS, max_turns=2)
             verdict = c.final_output_as(Critique)
             problems = [] if verdict.ok else verdict.problems or ["not clear enough"]
@@ -84,9 +87,9 @@ async def _simplify(ctx: Ctx, retry: bool, context_note: str = "") -> str:
         if not problems:
             return draft
         feedback = f"\nYour last try was: \"{draft}\"\nFix these problems: {'; '.join(problems)}\n"
-    # Out of rewrites: send the last draft if it passes the hard safety check, otherwise the plan
-    # step itself, which already passed cut_plan.
-    return draft if not guardrails.unsafe_reason(draft) else step
+    # Out of rewrites: send the last draft only if it passes the hard checks, otherwise the plan
+    # step itself (one action, already through cut_plan).
+    return draft if not guardrails.check_message(draft) else step
 
 
 async def _show_step(ctx: Ctx, retry: bool = False, context_note: str = "") -> None:
@@ -139,6 +142,7 @@ async def ask(user: str, question: str, on_event: Listener = None, skip_device_c
     s.checks = [p.check_fixed for p in kept]
     s.expects = [p.expect_to_see for p in kept]
     s.tests = [p.test for p in kept]
+    s.depths = [0] * len(kept)
     if s.kind == "howto" and s.checks:
         s.checks = [False] * len(s.checks)  # how-to steps ask what she sees, not "is it fixed?"
     s.escalation_reason = cut_reason  # used if she gets to the end of the safe steps
@@ -227,23 +231,51 @@ async def message(session_id: str, text: str, on_event: Listener = None) -> Sess
                                    f"(Technical version: {s.plan[s.cursor]})\n"
                                    f"She should now see: {expect or 'not known'}\n"
                                    + (f"This step is a test: {test}\n" if test else "")
+                                   + "Steps from here:\n" + "\n".join(
+                                       f"{k}. {st}" for k, st in enumerate(s.plan[s.cursor:s.cursor + 8], 1)) + "\n"
+                                   + f"Last screen she described: {s.screen or 'none yet'}\n"
                                    + f"She typed: {text}",
                          context=ctx, hooks=HOOKS, max_turns=2)
     reading = r.final_output_as(Reading)
-    s.log("Listener", "screen", {"screen": reading.screen, "intent": reading.intent})
-    confirm = reading.confirm.strip()
-    if guardrails.check_message(confirm):  # same plain-words rule as every step
+    s.log("Listener", "reading", {"intent": reading.intent, "described": reading.described_screen,
+                                  "screen": reading.screen, "hint": reading.hint})
+    # Only say where she is when she actually described it, and in plain words.
+    confirm = reading.confirm.strip() if reading.described_screen else ""
+    if guardrails.check_message(confirm):
         confirm = ""
+    if reading.described_screen and reading.screen:
+        s.screen = reading.screen
+    if reading.hint:
+        memory.add_note(s.user, f"Tip from her: {reading.hint}")
+
+    if reading.intent == "chat":
+        reply = reading.reply.strip()
+        if reply and not guardrails.check_message(reply):
+            s.message = f"{reply}\n\n{current}"
+            s.save()
+            return s
+        reading.intent = "stuck"  # an answer we can't say plainly: break the step down instead
 
     if reading.intent == "new_problem":
         s.status = "done"
         s.save()
         return await ask(s.user, text, on_event)
 
-    if reading.intent in ("on_track", "fixed"):
+    remaining = len(s.plan) - s.cursor
+    if reading.intent == "on_track" and 2 < reading.next_step <= remaining:
+        # She is already past some steps (e.g. she found "Gallery" without the search steps): skip them.
+        if s.attempts:
+            s.attempts[-1].outcome = "worked"
+        s.log("Listener", "skip", {"from": s.cursor + 1, "to": s.cursor + reading.next_step})
+        s.cursor += reading.next_step - 1
+        await _show_step(ctx)
+    elif reading.intent in ("on_track", "fixed"):
         await _answer(s, profile, True, "")
-    elif reading.intent in ("not_fixed", "stuck"):
+    elif reading.intent == "not_fixed":
         await _answer(s, profile, False, text)
+
+    elif reading.intent == "stuck":
+        await _break_down(s, profile, text, reading.hint, model)
 
     elif reading.intent == "different_place":
         # She is somewhere else that also works (e.g. Google Photos instead of Gallery):
@@ -255,10 +287,12 @@ async def message(session_id: str, text: str, on_event: Listener = None) -> Sess
             _escalate(s, profile, cut_reason or "we could not find safe steps from where she is")
         else:
             n = len(safe)
-            s.plan = s.plan[:s.cursor + 1] + safe
-            s.checks = s.checks[:s.cursor + 1] + ([False] * (n - 1) + [s.kind == "broken"])
-            s.expects = s.expects[:s.cursor + 1] + [""] * n
-            s.tests = s.tests[:s.cursor + 1] + [""] * n
+            keep = s.cursor + 1
+            s.plan = s.plan[:keep] + safe
+            s.checks = s.checks[:keep] + ([False] * (n - 1) + [s.kind == "broken"])
+            s.expects = s.expects[:keep] + [""] * n
+            s.tests = s.tests[:keep] + [""] * n
+            s.depths = s.depths[:keep] + [0] * n
             if cut_reason:
                 s.escalation_reason = cut_reason
             s.log("Guardrail", "replan", {"screen": reading.screen, "steps": safe})
@@ -276,16 +310,54 @@ async def message(session_id: str, text: str, on_event: Listener = None) -> Sess
             _escalate(s, profile, f"she got lost {s.detours} times" if not why else why)
         else:
             # Insert the detour before the step she was on, then carry on from there.
-            for lst, val in ((s.plan, detour), (s.checks, False), (s.expects, ""), (s.tests, "")):
+            depth = s.depths[s.cursor] if s.cursor < len(s.depths) else 0
+            for lst, val in ((s.plan, detour), (s.checks, False), (s.expects, ""), (s.tests, ""),
+                             (s.depths, max(depth, 1))):
                 lst.insert(s.cursor, val)
             s.log("Guardrail", "detour", {"where": reading.screen, "step": detour})
             await _show_step(ctx, context_note=f"She got lost: she is in {reading.screen}.")
 
-    else:  # chat: answer her, and keep the same step
-        s.message = (reading.reply.strip() + "\n\n" + current).strip()
-        confirm = ""
-
-    if confirm and s.message:
+    if confirm and s.message and s.status == "active":
         s.message = f"{confirm}\n\n{s.message}"
     s.save()
     return s
+
+
+async def _break_down(s: Session, profile: dict, text: str, hint: str, model: str) -> None:
+    """She is stuck on a step: replace it with smaller steps (one level more detailed), up to
+    MAX_DEPTH levels. Past that, call family."""
+    ctx = Ctx(session=s, profile=profile)
+    depth = s.depths[s.cursor] if s.cursor < len(s.depths) else 0
+    if s.attempts:
+        s.attempts[-1].outcome, s.attempts[-1].note = "didnt", text
+    if depth >= config.MAX_DEPTH:
+        _escalate(s, profile, f"she was still stuck on '{s.plan[s.cursor]}' after it was broken down {depth} times")
+        return
+    r = await Runner.run(breakdown_agent,
+                         f"Device: {model}\nGoal: {s.question}\nStep she could not do: {s.plan[s.cursor]}\n"
+                         f"Where she is: {s.screen or 'not known'}\nWhat she said: {text}\n"
+                         + (f"Her hint: {hint}\n" if hint else "")
+                         + "What we know about her:\n" + "\n".join(profile["notes"][-6:]),
+                         context=ctx, hooks=HOOKS, max_turns=2)
+    subs = r.final_output_as(Breakdown).steps
+    safe, cut_reason = guardrails.cut_plan([x.action.strip() for x in subs if x.action.strip()])
+    if not safe:
+        _escalate(s, profile, cut_reason or "we could not break this step down safely")
+        return
+    n, i = len(safe), s.cursor
+    # A step that was already broken down is replaced together with the rest of its group, so the
+    # smaller steps are never duplicated.
+    j = i + 1
+    if depth > 0:
+        while j < len(s.plan) and s.depths[j] == depth:
+            j += 1
+    # The step that finishes the job (e.g. "Open Gallery") always stays last, so finding the thing
+    # never skips doing it. It keeps the group's check, so a fix is still tested.
+    final = s.plan[j - 1]
+    s.plan[i:j] = safe + [final]
+    s.checks[i:j] = [False] * n + [s.checks[j - 1]]
+    s.tests[i:j] = [""] * n + [s.tests[j - 1] if j - 1 < len(s.tests) else ""]
+    s.expects[i:j] = [x.expect_to_see for x in subs[:n]] + [s.expects[j - 1] if j - 1 < len(s.expects) else ""]
+    s.depths[i:j] = [depth + 1] * (n + 1)
+    s.log("Breakdown", "split", {"level": depth + 1, "steps": safe})
+    await _show_step(ctx)

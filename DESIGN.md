@@ -19,6 +19,7 @@ Techie will start as an application in which a person can ask technology related
 | Web research agent | Finds instructions online when the manual doesn't cover it, then documents them as part of the saved guide | Web search (official support sites), guide library | Guide library |
 | Simplifier agent | Turns the technical instructions into one plain step at a time | Instructions from the manual and web agents, notes on what confuses her | Next step |
 | Critic agent | Checks each simplified step: one action, no jargon, under 25 words, names a physical button, nothing unsafe | The step | Pass, or a rewrite request |
+| Listener agent | Reads what the user sees and predicts what is on the screen | Her message, the step, what she should see | Next move |
 
 ## Setup
 
@@ -36,7 +37,7 @@ It first requires that the user's devices are disclosed, so that instructions ar
 
 
 ```
-              [Her question]
+             [Her question]
                     |
      [Orchestrator + device memory]
           /                    \
@@ -49,11 +50,11 @@ It first requires that the user's devices are disclosed, so that instructions ar
                     |            | rewrite
            [Critic agent] -------+
                     | pass
-          [Show step + Yes/No]
+       [Show step + "what do you see?"]
                     |
-          [State: record result]
+       [Listener: which screen is she on?]
                     |
-              [Guardrail] --> done | next step | ESCALATE
+              [Guardrail] --> done | next step | new plan | detour | ESCALATE
 ```
 
 ## Evaluation
@@ -64,6 +65,7 @@ Deterministic checks:
 
 - Issue escalation happens at the exact expected turn.
 - Every message contains one type of action and stays under the word limit to limit complexity.
+- No banned words (adapter, outlet, home screen, app) and no brand names in what she reads.
 - The manual agent only returns information for her device model.
 - The web agent only cites official domains, and saved guides are reused on a repeat question.
 
@@ -71,10 +73,11 @@ An LLM judge with a rubric scores "would a non-technical 75-year-old understand 
 
 ## Token cost
 
-Estimate per task (4-6 turns).
+Estimate per task (4-6 turns): about 25k input and 2k output tokens for a new question (web search), closer to 15k input when a saved guide is reused.
 
-##Risks 
+## Risks 
 - **Escalation timing:** I was least sure the system would escalate at the right moment.
 - **Bad web instructions:** online guides can be wrong or for another model. Limiting to official domains
 - **Manual quality:** PDF manuals have tables and pictures that chunk badly.
-- **Latency:** five agents may feel slow to her. Running manual and web agents in parallel
+- **Latency:** six agents may feel slow to her. Running manual and web agents in parallel
+- **Plain enough language:** in my testing it still said "adapter" and "main screen" and sent her to an app she didn't have. That's why it now asks what she sees instead of yes or no.
