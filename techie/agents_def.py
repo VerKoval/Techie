@@ -15,7 +15,7 @@ import json
 from dataclasses import dataclass, field
 from typing import Literal
 
-from agents import Agent, RunContextWrapper, RunHooks, Runner, function_tool
+from agents import ModelSettings, Agent, RunContextWrapper, RunHooks, Runner, function_tool
 from pydantic import BaseModel, Field
 
 from . import config, guides, manuals, websearch
@@ -285,7 +285,8 @@ def orchestrator_instructions(ctx: RunContextWrapper[Ctx], agent: Agent) -> str:
 
 GUIDES CHECKED BY FAMILY (tested by hand on her real phone). If one matches the question, it wins
 over the manual and the web: build the plan from its steps exactly, in its order, with its words,
-and do not add other fixes before or between them. Leave out its steps for checking the screen,
+and do not add other fixes before or between them.
+You must STILL do step 3 first: call ask_manual_agent and ask_web_agent together, every time. Leave out its steps for checking the screen,
 waking or unlocking the phone, and finding an app on the home screen: the system does those itself.
 
 {checked}""" if checked else "")
@@ -352,7 +353,9 @@ Her recent problems:
 orchestrator = Agent(
     name="Orchestrator",
     instructions=orchestrator_instructions,
-    model=config.MODEL, model_settings=config.SETTINGS,
+    # Its first move is always a tool call (the SDK resets this to "auto" after a tool runs), so
+    # it can't skip the Manual and Web agents even when a checked guide is in its instructions.
+    model=config.MODEL, model_settings=config.SETTINGS.resolve(ModelSettings(tool_choice="required")),
     tools=[remember_device, ask_manual_agent, ask_web_agent],
     output_type=Plan,
 )
