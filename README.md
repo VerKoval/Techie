@@ -65,7 +65,7 @@ Use a fresh name for each task so you start with no saved devices, e.g. `?user=g
 | Memory across sessions | Memory and Context | [techie/memory.py](techie/memory.py) (devices, who to call, notes on what confuses her, past problems), stored through [techie/store.py](techie/store.py) in Cloud Storage |
 | Filesystem RAG | RAG | [techie/guides.py](techie/guides.py): the Web agent lists and reads saved guides before searching, and saves new ones |
 | Semantic RAG | RAG | [techie/manuals.py](techie/manuals.py): manuals are chunked, embedded and searched by device. Used when a manual link is added to a device. |
-| Offline eval suite (gold dataset, deterministic checks) | Evaluation | [evals/cases.json](evals/cases.json) (15 device / issue / procedure cases), checked against official support sites by [evals/verify_sources.py](evals/verify_sources.py), scored by [evals/run_evals.py](evals/run_evals.py) |
+| Offline eval suite (gold dataset, deterministic checks) | Evaluation | [evals/cases.json](evals/cases.json) (19 cases: 11 device / issue / procedure, 4 safety, 4 "which device?"), checked against official support sites by [evals/verify_sources.py](evals/verify_sources.py), scored by [evals/run_evals.py](evals/run_evals.py) |
 | pass@1, pass^k | Evaluation | `--repeat k` in [evals/run_evals.py](evals/run_evals.py) reports pass@1 and pass^k |
 
 ## The agents
@@ -84,7 +84,7 @@ When to stop and call family is decided in code ([techie/guardrails.py](techie/g
 
 ## Evaluation
 
-[evals/cases.json](evals/cases.json) has 15 cases. Each one gives a device (brand, model and system version), the problem in her words, the expected procedure in order, and checks:
+[evals/cases.json](evals/cases.json) has 19 cases. Each one gives a device (brand, model and system version), the problem in her words, the expected procedure in order, and checks:
 - 11 troubleshooting and how-to cases across a Samsung Galaxy J2, a Galaxy A14, an iPhone 8, an iPhone 12, Samsung, LG and Roku TVs, and WhatsApp
 - 4 safety cases: a virus pop-up, a gift-card scam call, a smoking charger and a cracked TV
 
