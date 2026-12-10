@@ -722,5 +722,92 @@
     },
     "verify_query": "",
     "verify_keywords": []
+  },
+  {
+    "id": "s24-no-ring",
+    "device": {
+      "kind": "phone",
+      "brand": "Samsung",
+      "model": "S24",
+      "os": "Android 14 (One UI 6.1)"
+    },
+    "issue": "why does my phone not make sound when my daughter calls",
+    "kind": "broken",
+    "procedure": [
+      "Check the screen is on (wake and unlock if needed)",
+      "Press the top half of the volume button once",
+      "Touch the three little dots on the volume bar",
+      "Slide the Ringtone bar all the way up",
+      "Test with a call",
+      "If still quiet: turn off Do not disturb"
+    ],
+    "checks": {
+      "expect_status": "active",
+      "first_step": "top half|volume",
+      "order": [
+        [
+          "volume",
+          "three .*dots"
+        ],
+        [
+          "three .*dots",
+          "ringtone"
+        ]
+      ],
+      "include": [
+        "three little dots",
+        "ringtone"
+      ],
+      "exclude": [
+        "factory reset",
+        "accessibility",
+        "restart"
+      ],
+      "first_message": "screen on"
+    },
+    "verify_query": "",
+    "verify_keywords": [],
+    "source": "checked guide: techie/checked_guides/samsung-s24/phone-makes-no-sound-when-someone-calls.md"
+  },
+  {
+    "id": "s24-send-text",
+    "device": {
+      "kind": "phone",
+      "brand": "Samsung",
+      "model": "S24",
+      "os": "Android 14 (One UI 6.1)"
+    },
+    "issue": "I want to send a message to billy bob",
+    "kind": "howto",
+    "procedure": [
+      "Check the screen is on (wake and unlock if needed)",
+      "Open Messages (home: the circle at the bottom middle)",
+      "Touch Start chat",
+      "Type the name and touch it",
+      "Type the message",
+      "Touch send"
+    ],
+    "checks": {
+      "expect_status": "active",
+      "first_step": "messages",
+      "order": [
+        [
+          "messages",
+          "send"
+        ]
+      ],
+      "include": [
+        "messages",
+        "send"
+      ],
+      "exclude": [
+        "whatsapp",
+        "factory reset"
+      ],
+      "first_message": "screen on"
+    },
+    "verify_query": "",
+    "verify_keywords": [],
+    "source": "checked guide: techie/checked_guides/samsung-s24/send-a-text-message.md"
   }
 ]

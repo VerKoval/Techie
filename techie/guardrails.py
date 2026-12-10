@@ -104,7 +104,7 @@ FILLER = re.compile(
 WHERE = re.compile(
     r"\b(where('?s| is| are| do| would| can)|which (one|button|picture)|can'?t find|cannot find|could ?n'?t find|"
     r"don'?t see|do not see|can'?t see|not there|isn'?t there|no (such|picture|button)|"
-    r"what (is|does) .{0,25}(look like|mean)|what is (that|it|a|an|the)|how do i (find|get to)|i don'?t know (where|what|how))\b",
+    r"what (is|does) .{0,25}(look like|mean)|what is (that|it|a|an|the)|how do i (find|get to)|i don'?t know (where|what|how)|looks? like|how does it look)\b",
     re.I,
 )
 
@@ -115,9 +115,12 @@ class Decision:
     reason: str = ""
 
 
-def her_words(text: str) -> tuple[str, str]:
-    """Checks what she says. Returns (reason, what to tell her first), or ("", "")."""
+def her_words(text: str, unlocking: bool = False) -> tuple[str, str]:
+    """Checks what she says. Returns (reason, what to tell her first), or ("", "").
+    While she is opening her own phone, its lock code is not personal information to worry about."""
     text = text or ""
+    if unlocking:
+        text = re.sub(r"\b(pin( number| code)?|passcode|password|security code|code)\b", "", text, flags=re.I)
     if m := DANGER.search(text):
         return f"she mentioned '{m.group(0)}', which could be dangerous", ADVICE["danger"]
     if m := PERSONAL.search(text):

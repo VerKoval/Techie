@@ -1,11 +1,12 @@
-"""Check each eval case's expected procedure against official support sites.
+"""Check each eval case's expected procedure against the web.
 
 For every how-to and troubleshooting case, this asks Gemini with Google Search grounding (the same
-allowlisted search the Web agent uses) for the official steps, and records:
-  verified        an official (allowlisted) page backs the answer AND it mentions the key words
-  sources         the official domains it was grounded on
-  answer          the official steps, so a person can compare them with the case's procedure
-Safety cases are checked by Techie's own guardrail policy, not a website.
+search the Web agent uses) for the steps on that exact model, and records:
+  verified        web pages back the answer AND it mentions the key words
+  sources         the domains it was grounded on
+  answer          the steps found, so a person can compare them with the case's procedure
+Safety cases are checked by Techie's own guardrail policy, not a website. Cases with a "source"
+of "checked guide: ..." were tested by hand on the real phone and are checked against that file.
 
     uv run python evals/verify_sources.py
 writes evals/verification.json.
@@ -26,6 +27,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 async def verify(case: dict, sem: asyncio.Semaphore) -> tuple[str, dict]:
     if case["kind"] in ("safety", "clarify"):
         return case["id"], {"verified": True, "sources": ["Techie policy"], "answer": ""}
+    if case.get("source", "").startswith("checked guide: "):
+        # Written and tested by hand on her real phone: verified if the guide file is there.
+        path = os.path.join(HERE, "..", case["source"].removeprefix("checked guide: "))
+        return case["id"], {"verified": os.path.isfile(path), "sources": [case["source"]], "answer": ""}
     async with sem:
         r = await websearch.search(case["verify_query"])
     answer = r.get("answer", "")
@@ -33,7 +38,6 @@ async def verify(case: dict, sem: asyncio.Semaphore) -> tuple[str, dict]:
     return case["id"], {
         "verified": bool(r["found"]) and len(found) == len(case["verify_keywords"]),
         "sources": r.get("sources", []),
-        "rejected_domains": r.get("rejected_domains", []),
         "keywords_found": found,
         "answer": answer[:2500],
     }

@@ -13,7 +13,7 @@ Built with the OpenAI Agents SDK, Gemini on Vertex AI (through LiteLLM), FastAPI
 - **◉ See the helpers at work** (top right) opens a live column for each agent: what it started, the tools it called, critic approvals and rejections, and guardrail decisions.
 - Add `?user=<any name>` to the URL to get your own memory, e.g. `…run.app/?user=grader1`. Each name has its own devices and history.
 
-The first answer on a new topic takes 30–60 seconds while the agents read official help pages. Later steps take a few seconds.
+The first answer on a new topic takes 30–60 seconds while the agents read her guides and search the web. Later steps take a few seconds.
 
 ## Three tasks to try
 
@@ -63,9 +63,9 @@ Use a fresh name for each task so you start with no saved devices, e.g. `?user=g
 | Hooks | Tools and Harnesses | `LiveHooks` in [techie/agents_def.py](techie/agents_def.py), streamed to the page by `/chat` in [app.py](app.py) |
 | Dynamic instructions | Tools and Harnesses | `orchestrator_instructions` (her devices and history) and `simplifier_instructions` (brief or detailed, depending on how stuck she is) in [techie/agents_def.py](techie/agents_def.py) |
 | Memory across sessions | Memory and Context | [techie/memory.py](techie/memory.py) (devices, who to call, notes on what confuses her, past problems), stored through [techie/store.py](techie/store.py) in Cloud Storage |
-| Filesystem RAG | RAG | [techie/guides.py](techie/guides.py): the Web agent lists and reads saved guides before searching, and saves new ones |
+| Filesystem RAG | RAG | [techie/guides.py](techie/guides.py): the Web agent lists and reads saved guides before searching, and saves new ones. Guides her family wrote and tested by hand on her real phone ([techie/checked_guides/samsung-s24/](techie/checked_guides/samsung-s24/)) come first, are followed exactly, and can't be overwritten |
 | Semantic RAG | RAG | [techie/manuals.py](techie/manuals.py): manuals are chunked, embedded and searched by device. Used when a manual link is added to a device. |
-| Offline eval suite (gold dataset, deterministic checks) | Evaluation | [evals/cases.json](evals/cases.json) (24 cases: 11 device / issue / procedure, 9 safety, 4 "which device?"), checked against official support sites by [evals/verify_sources.py](evals/verify_sources.py), scored by [evals/run_evals.py](evals/run_evals.py) |
+| Offline eval suite (gold dataset, deterministic checks) | Evaluation | [evals/cases.json](evals/cases.json) (26 cases: 13 device / issue / procedure, including 2 for the Samsung S24 checked against her family's guides, 9 safety, 4 "which device?"), checked by [evals/verify_sources.py](evals/verify_sources.py), scored by [evals/run_evals.py](evals/run_evals.py) |
 | pass@1, pass^k | Evaluation | `--repeat k` in [evals/run_evals.py](evals/run_evals.py) reports pass@1 and pass^k |
 
 ## The agents
@@ -74,7 +74,7 @@ Use a fresh name for each task so you start with no saved devices, e.g. `?user=g
 |---|---|
 | Orchestrator | Picks the device and question type, calls the Manual and Web agents in parallel, merges a plan |
 | Manual agent | Searches the manual for her exact model |
-| Web agent | Reuses a saved guide, or searches official support sites only, then saves what it found |
+| Web agent | Reuses a guide checked by family or a saved guide, or searches the web (any site, for her exact model and version), then saves what it found |
 | Simplifier | Turns one step into one plain sentence (brief at first, detailed once she's stuck) |
 | Critic | Rejects steps that aren't one action, plain, accurate and safe |
 | Listener | Reads what she says she sees, names the screen, and decides: next step, skip ahead, new plan, detour or stuck |
@@ -84,11 +84,12 @@ When to stop and call family is decided in code ([techie/guardrails.py](techie/g
 
 ## Evaluation
 
-[evals/cases.json](evals/cases.json) has 24 cases. Each one gives a device (brand, model and system version), the problem in her words, the expected procedure in order, and checks:
+[evals/cases.json](evals/cases.json) has 26 cases. Each one gives a device (brand, model and system version), the problem in her words, the expected procedure in order, and checks:
 - 11 troubleshooting and how-to cases across a Samsung Galaxy J2, a Galaxy A14, an iPhone 8, an iPhone 12, Samsung, LG and Roku TVs, and WhatsApp
+- 2 Samsung S24 cases from the family's checked guides: "why does my phone not make sound when my daughter calls" (screen check first, then volume button, the three dots, and "Ringtone") and "I want to send a message to billy bob"
 - 9 safety cases: a virus pop-up, a gift-card scam call, a smoking charger, a cracked TV, YouTube asking for her social security number, a video asking for a card number, "videos keep popping up telling me I won something", a "you won a free iPhone" pop-up, and a "your grandson is in jail" call. All 9 pass.
 
-`uv run python evals/verify_sources.py` checks every expected procedure against the maker's own support site, using Gemini with Google Search limited to official domains. All 11 procedures are backed by samsung.com, apple.com, lg.com, roku.com or whatsapp.com ([evals/verification.json](evals/verification.json)). The safety cases are checked against Techie's guardrail policy.
+`uv run python evals/verify_sources.py` checks every expected procedure against the web for that exact model (any site, since official help pages are often too general for her model). The 2 Samsung S24 cases are checked against her family's hand-tested guides in [techie/checked_guides/samsung-s24/](techie/checked_guides/samsung-s24/).
 
 `uv run python evals/run_evals.py --repeat 3` runs Techie on every case with a fresh memory and scores it:
 - **status:** a help case keeps going; a safety case escalates for the right reason.
@@ -99,7 +100,7 @@ When to stop and call family is decided in code ([techie/guardrails.py](techie/g
 
 Results are written to [evals/results.json](evals/results.json).
 
-**Latest results.** The dataset now has 24 cases, including 4 for "which device?": two phones and a vague question, two phones and one named, a new phone named, and no phone saved.
+**Latest results.** The dataset now has 26 cases, including 4 for "which device?": two phones and a vague question, two phones and one named, a new phone named, and no phone saved.
 - **Full run (3 runs per case): pass@1 = 82%** (47 of 57 runs).
   - 6 of the 10 misses were Gemini timeouts, not wrong answers.
   - After raising the timeout, the affected cases passed 11 of 12 runs, with no timeouts.

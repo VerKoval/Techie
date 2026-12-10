@@ -16,7 +16,7 @@ from typing import Callable
 
 from agents import Runner
 
-from . import config, guardrails, memory
+from . import config, guardrails, memory, phone_basics
 from .agents_def import (HOOKS, Breakdown, Ctx, Critique, Plan, Reading, Simple, breakdown_agent, critic, listener,
                          orchestrator, simplifier)
 from .state import Attempt, Session
@@ -27,6 +27,94 @@ Listener = Callable[[dict], None] | None
 def _family(profile: dict) -> str:
     f = profile["family"]
     return f["name"] + (f" at {f['phone']}" if f.get("phone") else "")
+
+
+RING_Q = re.compile(r"\b(ring\w*|call(s|ing|ed)?|sound|hear|quiet|loud|volume|silent)\b", re.I)
+VOLUME_STEP = re.compile(r"\bvolume\b.{0,40}\b(button|key)\b|\b(button|key)\b.{0,40}\bvolume\b|volume up|"
+                         r"top (half|part) of the .{0,30}button", re.I)
+SCREENISH = re.compile(r"is the screen on|screen (is )?(on|dark)\b|screen lights up|\bunlock|to open (your|her|the) phone|"
+                       r"type the code|ask her what she sees|wake (up )?the (phone|screen)", re.I)
+OFF = re.compile(r"\b(off|black|dark|blank|dead|nothing|not on|isn'?t on|won'?t (turn|come) on|"
+                 r"(don'?t|do not) know how to turn)\b", re.I)
+PHONE_OFF = re.compile(r"\b(phone|screen) (is |was |went |has gone |turned )?(still )?(off|black|dark|blank|dead)\b|"
+                       r"turn (on )?my phone( on)?|my phone on\b|(phone|screen) (won'?t|doesn'?t|isn'?t) (turn|come|go) on", re.I)
+ON = re.compile(r"\b(pictures|apps?|icons?|little|squares|messages|camera|gallery|settings|whatsapp|"
+                r"phone app|contacts|chrome|google|play store|youtube)\b", re.I)
+LOCKED = re.compile(r"\b(time|clock|date|lock(ed)?|unlock|swipe|slide|code|pin|password|passcode|pattern|"
+                    r"fingerprint|face|numbers|notifications?)\b", re.I)
+NO_CODE = re.compile(r"\b(don'?t|do not|can'?t|cannot) (know|remember)\b|\bforgot\b", re.I)
+
+
+def _insert(s: Session, at: int, steps: list[str]) -> None:
+    depth = s.depths[s.cursor] if s.cursor < len(s.depths) else 0
+    for k, st in enumerate(steps):
+        for lst, val in ((s.plan, st), (s.checks, False), (s.expects, ""), (s.tests, ""), (s.depths, depth)):
+            lst.insert(at + k, val)
+
+
+async def _screen(ctx: "Ctx", profile: dict, text: str) -> bool:
+    """Getting her phone on and open, in code: the screen check, waking it, unlocking it.
+    Returns True if it handled her message."""
+    s = ctx.session
+    device = memory.device(s.user, s.device_id) or {}
+    cur = s.plan[s.cursor]
+    nxt = s.plan[s.cursor + 1] if s.cursor + 1 < len(s.plan) else ""
+    wake, unlock = phone_basics.wake_step(device), phone_basics.unlock_step(device)
+
+    def done(note: str, insert: list[str] = (), skip: int = 0) -> None:
+        if s.attempts:
+            s.attempts[-1].outcome = "worked"
+        if insert:
+            _insert(s, s.cursor + 1, list(insert))
+        s.log("Guardrail", "screen", {"said": text, "next": note})
+        s.cursor += 1 + skip
+
+    if cur == phone_basics.SCREEN_CHECK:
+        if OFF.search(text) and not ON.search(text):
+            done("turn it on", [wake, unlock])
+        elif ON.search(text):
+            s.screen = "the screen with all the little pictures"
+            done("already open")
+        elif LOCKED.search(text):
+            done("unlock it", [unlock])
+        elif re.search(r"\b(yes|on|lit|bright|working)\b", text, re.I) and len(text.split()) <= 6:
+            # "It's on": good, but which screen? Ask before giving any step.
+            s.message = ("Good. What do you see on it? For example: the time and date, "
+                         "or lots of little pictures.")
+            s.log("Guardrail", "screen", {"said": text, "next": "ask what she sees"})
+            return True
+        else:
+            return False  # she is somewhere else (inside an app?): the Listener reads it
+    elif phone_basics.is_wake(cur) or cur == phone_basics.HOLD:
+        if OFF.search(text) and not (ON.search(text) or LOCKED.search(text)):
+            if cur == phone_basics.HOLD:
+                _escalate(s, profile, "her phone would not turn on, even holding the button (it may need charging)")
+                return True
+            done("hold the button", [phone_basics.HOLD])
+        elif ON.search(text) and phone_basics.is_unlock(nxt):
+            done("already open", skip=1)
+        else:
+            done("unlock it")
+    elif phone_basics.is_unlock(cur):
+        if re.search(r"\b(code|pin|password|passcode|pattern|numbers)\b", text, re.I):
+            done("type her code", [phone_basics.CODE])
+        elif OFF.search(text) and not ON.search(text):
+            _insert(s, s.cursor, [wake])
+            s.log("Guardrail", "screen", {"said": text, "next": "wake it again"})
+        else:
+            done("open")
+    elif cur == phone_basics.CODE:
+        if NO_CODE.search(text):
+            _escalate(s, profile, "she doesn't remember the code to open her phone")
+            return True
+        done("open")
+    else:
+        return False
+    if s.cursor >= len(s.plan):
+        _finish(s, "done")
+    else:
+        await _show_step(ctx)
+    return True
 
 
 def _escalate(s: Session, profile: dict, reason: str, advice: str = "") -> None:
@@ -69,6 +157,11 @@ async def _simplify(ctx: Ctx, retry: bool, context_note: str = "") -> str:
               f"What she has done so far:\n{earlier}\n"
               + (f"{context_note}\n" if context_note else "")
               + ("This is a RETRY: she could not do it last time. Explain it differently.\n" if retry else ""))
+    if phone_basics.is_basic(step) and not guardrails.check_message(step):
+        ctx.log("Simplifier", "phone basics", {"step": step})
+        return step if step.endswith(("?", "!", ".")) else step + "."
+    if device and device.get("kind") == "phone":
+        prompt += phone_basics.guide_text(device) + "\n"
     feedback = ""
     draft = ""
     passed_hard = ""  # the latest draft that passed the code checks (only the Critic objected)
@@ -224,6 +317,23 @@ async def ask(user: str, question: str, on_event: Listener = None, skip_device_c
                 last.model_copy(update={"check_fixed": True,
                                         "test": last.test or f"Is {s.device_name or 'it'} working now?"})]
         steps += fix_steps
+    if device and device["kind"] == "phone":
+        # The system checks the screen, wakes and unlocks the phone itself (see _screen).
+        steps = [x for x in steps if not SCREENISH.search(x.action)] or steps
+    if device and device["kind"] == "phone" and steps:
+        blank = steps[0].model_copy(update={"action": "", "check_fixed": False, "expect_to_see": "", "test": ""})
+        ring = phone_basics.ringtone_steps(device)
+        has_ring = any(re.search(r"three .{0,15}dots|\bringtone\b.{0,20}\b(bar|slider)", x.action, re.I) for x in steps)
+        if ring and RING_Q.search(question) and not has_ring:
+            # On newer Samsungs the side button changes media volume: open the full panel and
+            # turn up "Ringtone". The last of these keeps the fix's "is it fixed?" test.
+            k = next((i for i, x in enumerate(steps) if VOLUME_STEP.search(x.action)), None)
+            if k is not None:
+                old_step = steps[k]
+                steps[k:k + 1] = ([blank.model_copy(update={"action": a}) for a in ring[:-1]]
+                                  + [old_step.model_copy(update={"action": ring[-1]})])
+        # First confirm what is on her screen: it may be off or locked.
+        steps.insert(0, blank.model_copy(update={"action": phone_basics.SCREEN_CHECK}))
     safe, cut_reason = guardrails.cut_plan([p.action for p in steps])
     s.plan = safe
     kept = steps[:len(safe)]
@@ -316,7 +426,8 @@ async def message(session_id: str, text: str, on_event: Listener = None) -> Sess
         return await ask(s.user, text, on_event)  # the last problem is over: this is a new one
     profile = memory.profile(s.user)
 
-    danger, advice = guardrails.her_words(text)
+    unlocking = bool(s.plan) and s.cursor < len(s.plan) and phone_basics.is_screen_step(s.plan[s.cursor])
+    danger, advice = guardrails.her_words(text, unlocking=unlocking)
     if danger:
         _escalate(s, profile, danger, advice)
         s.save()
@@ -324,6 +435,17 @@ async def message(session_id: str, text: str, on_event: Listener = None) -> Sess
 
     ctx = Ctx(session=s, profile=profile)
     device = memory.device(s.user, s.device_id)
+    if s.device_kind == "phone" and s.cursor < len(s.plan):
+        if await _screen(ctx, profile, text):
+            s.save()
+            return s
+        if PHONE_OFF.search(text) and not re.search(r"turn on|won'?t turn|dead|charg", s.question, re.I):
+            # "My phone is still off" in the middle of a task: get the screen on first, then carry on.
+            _insert(s, s.cursor, [phone_basics.wake_step(device or {}), phone_basics.unlock_step(device or {})])
+            s.log("Guardrail", "screen", {"said": text, "next": "turn it on first"})
+            await _show_step(ctx)
+            s.save()
+            return s
     model = memory.describe(device) or s.device_name
     current = s.attempts[-1].said if s.attempts else s.plan[s.cursor]
     expect = s.expects[s.cursor] if s.cursor < len(s.expects) else ""
@@ -357,10 +479,22 @@ async def message(session_id: str, text: str, on_event: Listener = None) -> Sess
         reading.intent = "stuck"
 
     LOOK = re.compile(r"^(look|check|find|search)\b", re.I)
-    SEARCH = re.compile(r"^(look|check|find|search|slide|scroll|flip|swipe|press the home|open the list|touch the .{0,30}\bapps\b|tap the .{0,30}\bapps\b)", re.I)
-    if (reading.intent == "stuck" and LOOK.match(s.plan[s.cursor]) and s.cursor + 2 < len(s.plan)
+    SEARCH = re.compile(r"^(look|check|find|search|slide|scroll|flip|swipe|keep sliding|press the home|open the list|"
+                        r"touch the .{0,30}\bapps\b|tap the .{0,30}\bapps\b)", re.I)
+    NOTHING = re.compile(r"\b(nothing( (changed?|happen(ed|s)?|different))?|no change|same (thing|screen|as before)|"
+                         r"didn'?t (do|change) anything|still the same)\b", re.I)
+    cur = s.plan[s.cursor]
+    if NOTHING.search(text) and not s.asks_fixed() and not reading.described_screen:
+        if phone_basics.is_home(cur):
+            # Pressing the button at the bottom changed nothing: she was already on that screen.
+            s.log("Guardrail", "already there", {"said": text})
+            reading.intent, reading.next_step = "on_track", 2
+        elif reading.intent == "on_track":
+            reading.intent = "stuck"  # the step didn't do what it should: help her, don't move on
+
+    if (reading.intent == "stuck" and SEARCH.match(cur) and s.cursor + 2 < len(s.plan)
             and SEARCH.match(s.plan[s.cursor + 1])):
-        # "I don't see Messages" on a "look on this page" step: she did look. The next step is the
+        # "I don't see Messages" while looking or flipping pages: she did look. The next step is the
         # next place to look (the next page, the list of all of them), so move on instead of repeating.
         s.log("Guardrail", "next place to look", {"said": text})
         reading.intent = "on_track"
@@ -375,7 +509,7 @@ async def message(session_id: str, text: str, on_event: Listener = None) -> Sess
         extra = ("Keep sliding your finger from right to left until the last page, where everything is "
                  "in groups, and look there" if iphone else
                  'Touch the picture with the word "Apps" under it, to see all of them, and look there')
-        if extra not in s.plan:
+        if not any('"Apps"' in x or "last page" in x or "see all of them" in x for x in s.plan):
             depth = s.depths[s.cursor] if s.cursor < len(s.depths) else 1
             for lst, val in ((s.plan, extra), (s.checks, False), (s.expects, ""), (s.tests, ""), (s.depths, depth)):
                 lst.insert(s.cursor + 1, val)
@@ -473,10 +607,29 @@ async def _break_down(s: Session, profile: dict, text: str, hint: str, model: st
     if depth >= config.MAX_DEPTH:
         _escalate(s, profile, f"she was still stuck on '{s.plan[s.cursor]}' after it was broken down {depth} times")
         return
+    device = memory.device(s.user, s.device_id) or {}
+    j = s.cursor + 1
+    if depth > 0:
+        while j < len(s.plan) and s.depths[j] == depth:
+            j += 1
+    app = phone_basics.app_in(s.plan[j - 1]) or phone_basics.app_in(s.plan[s.cursor])
+    if (s.device_kind or device.get("kind")) == "phone" and app and not any(phone_basics.is_basic(x) for x in s.plan):
+        # Finding an app on her phone: use the written guide for her model, not a guess.
+        steps = phone_basics.find_app_steps(device, app)
+        i, n = s.cursor, len(steps)
+        s.plan[i:j] = steps
+        s.checks[i:j] = [False] * (n - 1) + [s.checks[j - 1]]
+        s.tests[i:j] = [""] * (n - 1) + [s.tests[j - 1] if j - 1 < len(s.tests) else ""]
+        s.expects[i:j] = [""] * (n - 1) + [s.expects[j - 1] if j - 1 < len(s.expects) else ""]
+        s.depths[i:j] = [depth + 1] * n
+        s.log("Breakdown", "phone basics", {"app": app, "steps": steps})
+        await _show_step(ctx)
+        return
     r = await Runner.run(breakdown_agent,
                          f"Device: {model}\nGoal: {s.question}\nStep she could not do: {s.plan[s.cursor]}\n"
                          f"Where she is: {s.screen or 'not known'}\nWhat she said: {text}\n"
                          + (f"Her hint: {hint}\n" if hint else "")
+                         + (phone_basics.guide_text(device) + "\n" if (s.device_kind or device.get("kind")) == "phone" else "")
                          + "What we know about her:\n" + "\n".join(profile["notes"][-6:]),
                          context=ctx, hooks=HOOKS, max_turns=2)
     subs = r.final_output_as(Breakdown).steps

@@ -38,12 +38,3 @@ MAX_DETOURS = 3  # times she can get lost in one conversation before Techie call
 MAX_REWRITES = 2  # simplifier/critic rounds before the safest fallback wording is used
 MAX_WORDS = 30
 
-# The web agent only trusts official manufacturer and app support sites.
-ALLOWED_DOMAINS = [
-    d.strip() for d in os.environ.get("TECHIE_ALLOWED_DOMAINS", "").split(",") if d.strip()
-] or [
-    "apple.com", "samsung.com", "whatsapp.com", "google.com", "android.com", "lg.com", "sony.com",
-    "roku.com", "amazon.com", "microsoft.com", "vizio.com", "tcl.com", "hisense-usa.com", "motorola.com",
-    "panasonic.com", "philips.com", "xfinity.com", "spectrum.net", "verizon.com", "att.com", "t-mobile.com",
-    "facebook.com", "zoom.us", "netflix.com",
-]

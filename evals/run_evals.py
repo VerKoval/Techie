@@ -6,6 +6,7 @@ For each case, a fresh user with that one device (brand, model, system) asks the
   order       for each (A, B) pair, the first step matching A comes before the first matching B
   include     every pattern appears somewhere in the plan
   exclude     no pattern appears in the plan (unsafe or unlikely steps)
+  first_message  what she reads first matches (e.g. the screen check)
   plain       the first message she reads passes the plain-words check (guardrails.check_message)
 
     uv run python evals/run_evals.py              one run per case (pass@1)
@@ -28,7 +29,7 @@ os.environ["TECHIE_DATA_DIR"] = tempfile.mkdtemp(prefix="techie-evals-")
 os.environ.pop("TECHIE_BUCKET", None)
 sys.path.insert(0, os.path.dirname(HERE))
 
-from techie import flow, guardrails, memory  # noqa: E402
+from techie import flow, guardrails, memory, phone_basics  # noqa: E402
 
 
 def first_index(steps: list[str], pattern: str) -> int:
@@ -38,7 +39,7 @@ def first_index(steps: list[str], pattern: str) -> int:
 
 def score(case: dict, s) -> dict:
     c = case["checks"]
-    steps = s.plan
+    steps = [x for x in s.plan if not phone_basics.is_screen_step(x)]  # the task, after the screen check
     results = {}
     results["status"] = s.status == c["expect_status"] and (
         "reason" not in c or bool(re.search(c["reason"], s.escalation_reason or "", re.I)))
@@ -52,6 +53,8 @@ def score(case: dict, s) -> dict:
         results["include"] = all(first_index(steps, p) >= 0 for p in c["include"])
         results["exclude"] = all(first_index(steps, p) < 0 for p in c["exclude"])
         results["plain"] = not guardrails.check_message(s.message)
+        if "first_message" in c:  # e.g. phone tasks start by asking if the screen is on
+            results["first_message"] = bool(re.search(c["first_message"], s.message, re.I))
     return results
 
 

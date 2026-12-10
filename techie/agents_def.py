@@ -3,7 +3,7 @@
   Orchestrator   routes the question to one of her devices and a question type, calls the
                  Manual agent and the Web agent in parallel, and returns a technical plan.
   Manual agent   semantic RAG over the manual for her exact device model.
-  Web agent      reuses a saved guide if one fits; otherwise searches official support sites and
+  Web agent      reuses a saved guide if one fits; otherwise searches the web (any site) and
                  saves what it found as a new guide.
   Simplifier     turns one technical step into one plain sentence she can follow.
   Critic         rejects a simplified step that is not one action, plain, short and safe.
@@ -124,16 +124,15 @@ def read_saved_guide(ctx: RunContextWrapper[Ctx], name: str) -> str:
 
 @function_tool
 async def search_web(ctx: RunContextWrapper[Ctx], query: str) -> str:
-    """Search official support websites (manufacturers, app makers) for instructions.
-    Results from forums or blogs are thrown away.
+    """Search the web (any site: help pages, forums, how-to sites) for instructions for her exact
+    model and system version.
 
     Args:
         query: include the brand and model, e.g. 'Samsung UN55TU7000 TV will not turn on'.
     """
     r = await websearch.search(query)
     ctx.context.web_sources += r.get("sources", [])
-    ctx.context.log("Web agent", "search_web", {"query": query, "found": r["found"], "sources": r.get("sources", []),
-                                                "rejected": r.get("rejected_domains", [])})
+    ctx.context.log("Web agent", "search_web", {"query": query, "found": r["found"], "sources": r.get("sources", [])})
     return json.dumps(r)
 
 
@@ -147,7 +146,7 @@ def save_guide(ctx: RunContextWrapper[Ctx], device_id: str, topic: str, steps: l
         steps: the numbered technical steps, one action each, in order.
     """
     if not ctx.context.web_sources:
-        return "Not saved: there is no official source from search_web in this request to back it up."
+        return "Not saved: there is no web source from search_web in this request to back it up."
     name = guides.save_guide("" if device_id == "general" else device_id, topic, steps,
                              list(dict.fromkeys(ctx.context.web_sources)))
     ctx.context.guide_saved = name
@@ -160,15 +159,17 @@ web_agent = Agent(
     instructions="""\
 You find instructions online and write them down so they can be reused.
 
-1. list_saved_guides for the device. If a guide clearly matches the question, read_saved_guide and
-   report its steps. Do not search.
+1. list_saved_guides for the device. Guides titled "CHECKED BY FAMILY" were written and tested by
+   hand on her real phone: if one matches the question, read it and report its steps EXACTLY as
+   written, in the same order, and say they are checked by family. Do not search.
+   If another saved guide clearly matches, read_saved_guide and report its steps. Do not search.
 2. Otherwise search_web once or twice, always with the brand, model AND system version in the
    query (e.g. 'Samsung Galaxy J2 Android 7 turn off do not disturb'). Steps for a different
    version are not good enough: say which version the steps are for.
-3. If you found official instructions, save_guide with a short topic and the steps (one action
+3. If you found instructions for her model and version, save_guide with a short topic and the steps (one action
    each), then report the steps and the source domains.
-4. If nothing official was found, reply exactly: NOT FOUND ONLINE.
-Never invent steps, and never use steps from a source search_web rejected.""",
+4. If nothing for her model was found, reply exactly: NOT FOUND ONLINE.
+Never invent steps.""",
     model=config.FAST_MODEL, model_settings=config.SETTINGS,
     tools=[list_saved_guides, read_saved_guide, search_web, save_guide],
 )
@@ -197,7 +198,7 @@ async def ask_manual_agent(ctx: RunContextWrapper[Ctx], device_id: str, question
 
 @function_tool
 async def ask_web_agent(ctx: RunContextWrapper[Ctx], device_id: str, device_description: str, question: str) -> str:
-    """Ask the Web agent to find (or reuse) official instructions online. Call it in the same turn
+    """Ask the Web agent to find (or reuse) instructions online. Call it in the same turn
     as ask_manual_agent so they run in parallel.
 
     Args:
@@ -272,6 +273,15 @@ def orchestrator_instructions(ctx: RunContextWrapper[Ctx], agent: Agent) -> str:
     devices = "\n".join(f"- id={d['id']}: {d['name']} ({d['kind']}, {d['brand']} {d['model']}, "
                         f"system: {d.get('os') or 'NOT KNOWN'})" for d in p["devices"]) or "- none registered"
     recent = "\n".join(f"- {h.get('problem')}: {h.get('outcome')}" for h in p["history"][-5:]) or "- none"
+    checked = "\n\n".join(f"### {g['name']}\n{g['text']}" for d in p["devices"] for g in guides.checked_guides(d["id"]))
+    checked_block = (f"""
+
+GUIDES CHECKED BY FAMILY (tested by hand on her real phone). If one matches the question, it wins
+over the manual and the web: build the plan from its steps exactly, in its order, with its words,
+and do not add other fixes before or between them. Leave out its steps for checking the screen,
+waking or unlocking the phone, and finding an app on the home screen: the system does those itself.
+
+{checked}""" if checked else "")
     return f"""\
 You coordinate a team that helps an older woman with her phone, TV and other devices.
 
@@ -279,7 +289,7 @@ Her devices:
 {devices}
 
 Her recent problems:
-{recent}
+{recent}{checked_block}
 
 1. Decide which of her devices the question is about ("the TV" is her TV; WhatsApp runs on her
    phone). If she names a device by brand that is not in her list (e.g. "my LG TV", "My device:
@@ -296,7 +306,10 @@ Her recent problems:
    buttons and the pull-down panel are different on every version: only use buttons and menus that
    exist on hers, and when you are not sure a shortcut exists there (e.g. a "Do not disturb" button
    in the pull-down panel on older Android), use the Settings route for her version instead.
-   Prefer the manual.
+   Prefer the manual. BUT if the web agent reports a guide CHECKED BY FAMILY, it wins over
+   everything: use its steps exactly, in its order, with its words. Leave out its steps for
+   checking the screen, waking or unlocking the phone and finding an app on the home screen: the
+   system does those itself.
    For 'broken', order the fixes from MOST obvious and likely to least, the way a helpful
    grandchild would try them, and put a test after each fix. Examples:
    - phone doesn't ring: turn the volume up with the side button -> check silent / vibrate mode

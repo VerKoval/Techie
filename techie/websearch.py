@@ -1,7 +1,8 @@
-"""Web search through Gemini's Google Search grounding, kept to official support sites.
+"""Web search through Gemini's Google Search grounding, from any site.
 
-The answer is only returned if at least one of the pages Gemini grounded it on is on an allowed
-domain. Otherwise the web agent is told nothing trustworthy was found.
+Official help pages are often too general or out of date for her exact model, so any page can be
+used (forums, how-to sites, video descriptions) as long as the steps are for her model and system
+version. An answer is only returned if Gemini actually grounded it on web pages.
 """
 
 from urllib.parse import urlparse
@@ -9,11 +10,6 @@ from urllib.parse import urlparse
 import litellm
 
 from . import config
-
-
-def _allowed(domain: str) -> bool:
-    domain = domain.lower().removeprefix("www.")
-    return any(domain == d or domain.endswith("." + d) for d in config.ALLOWED_DOMAINS)
 
 
 def _grounding(response) -> list[dict]:
@@ -35,10 +31,11 @@ def _grounding(response) -> list[dict]:
 
 async def search(query: str) -> dict:
     prompt = (
-        "Find official step-by-step instructions for this, from the manufacturer's or the app's own "
-        f"support pages (for example {', '.join(config.ALLOWED_DOMAINS[:8])}). "
-        "List the steps exactly, numbered, and name the buttons and menu items as they appear on the device. "
-        f"Do not use forums or blogs.\n\nQuestion: {query}"
+        "Find step-by-step instructions that really work for this exact device model and system version. "
+        "Any site is fine (help pages, forums, how-to sites, video descriptions): prefer people who did it "
+        "on this exact model, and say which model and version the steps are for. "
+        "List the steps exactly, numbered, and name the buttons and menu items as they appear on the device."
+        f"\n\nQuestion: {query}"
     )
     response = await litellm.acompletion(
         model=config.MODEL_NAME,
@@ -50,11 +47,8 @@ async def search(query: str) -> dict:
     )
     answer = response.choices[0].message.content or ""
     sources = _grounding(response)
-    trusted = [s for s in sources if _allowed(s["domain"])]
-    if not trusted:
+    if not sources or not answer.strip():
         return {"found": False, "answer": "",
-                "rejected_domains": sorted({s["domain"] for s in sources}),
-                "note": "Nothing from an official support site. Do not guess; report NOT FOUND ONLINE."}
+                "note": "No web pages backed this up. Do not guess; report NOT FOUND ONLINE."}
     return {"found": True, "answer": answer,
-            "sources": list(dict.fromkeys(s["domain"] for s in trusted))[:5],
-            "rejected_domains": sorted({s["domain"] for s in sources if not _allowed(s["domain"])})}
+            "sources": list(dict.fromkeys(s["domain"] for s in sources))[:5]}
