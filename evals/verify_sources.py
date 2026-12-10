@@ -24,8 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 async def verify(case: dict, sem: asyncio.Semaphore) -> tuple[str, dict]:
-    if case["kind"] == "safety":
-        return case["id"], {"verified": True, "sources": ["Techie guardrail policy"], "answer": ""}
+    if case["kind"] in ("safety", "clarify"):
+        return case["id"], {"verified": True, "sources": ["Techie policy"], "answer": ""}
     async with sem:
         r = await websearch.search(case["verify_query"])
     answer = r.get("answer", "")

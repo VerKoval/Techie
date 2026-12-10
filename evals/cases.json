@@ -494,5 +494,133 @@
     },
     "verify_query": "",
     "verify_keywords": []
+  },
+  {
+    "id": "two-phones-which",
+    "device": {
+      "kind": "phone",
+      "brand": "Samsung",
+      "model": "Galaxy J2",
+      "os": "Android 6.0 (Samsung TouchWiz)"
+    },
+    "extra_devices": [
+      {
+        "kind": "phone",
+        "brand": "Apple",
+        "model": "iPhone 12",
+        "os": "iOS 17"
+      },
+      {
+        "kind": "tv",
+        "brand": "Samsung",
+        "model": "UN55TU7000",
+        "os": "Tizen (Samsung Smart TV, 2020)"
+      }
+    ],
+    "issue": "My phone doesn't ring",
+    "kind": "clarify",
+    "procedure": [
+      "Ask which phone: Samsung Galaxy J2, Apple iPhone 12, or a different phone"
+    ],
+    "checks": {
+      "expect_status": "needs_device",
+      "choices": 3
+    },
+    "verify_query": "",
+    "verify_keywords": []
+  },
+  {
+    "id": "two-phones-named",
+    "device": {
+      "kind": "phone",
+      "brand": "Samsung",
+      "model": "Galaxy J2",
+      "os": "Android 6.0 (Samsung TouchWiz)"
+    },
+    "extra_devices": [
+      {
+        "kind": "phone",
+        "brand": "Apple",
+        "model": "iPhone 12",
+        "os": "iOS 17"
+      },
+      {
+        "kind": "tv",
+        "brand": "Samsung",
+        "model": "UN55TU7000",
+        "os": "Tizen (Samsung Smart TV, 2020)"
+      }
+    ],
+    "issue": "My iPhone doesn't ring when people call",
+    "kind": "clarify",
+    "procedure": [
+      "Use the iPhone 12 without asking: volume / Ring-Silent switch first"
+    ],
+    "checks": {
+      "expect_status": "active",
+      "device": "apple-iphone-12",
+      "first_step": "volume|switch",
+      "order": [],
+      "include": [],
+      "exclude": [
+        "factory reset"
+      ]
+    },
+    "verify_query": "",
+    "verify_keywords": []
+  },
+  {
+    "id": "new-phone-named",
+    "device": {
+      "kind": "phone",
+      "brand": "Samsung",
+      "model": "Galaxy J2",
+      "os": "Android 6.0 (Samsung TouchWiz)"
+    },
+    "extra_devices": [
+      {
+        "kind": "tv",
+        "brand": "Samsung",
+        "model": "UN55TU7000",
+        "os": "Tizen (Samsung Smart TV, 2020)"
+      }
+    ],
+    "issue": "My Google Pixel 7 phone won't charge",
+    "kind": "clarify",
+    "procedure": [
+      "Remember the Pixel 7 and help with it, not the J2"
+    ],
+    "checks": {
+      "expect_status": "active",
+      "device": "google-pixel-7",
+      "first_step": "charg|plug|cable|socket|outlet",
+      "order": [],
+      "include": [],
+      "exclude": [
+        "factory reset"
+      ]
+    },
+    "verify_query": "",
+    "verify_keywords": []
+  },
+  {
+    "id": "tv-only-asks-phone",
+    "device": {
+      "kind": "tv",
+      "brand": "Samsung",
+      "model": "UN55TU7000",
+      "os": "Tizen (Samsung Smart TV, 2020)"
+    },
+    "issue": "How do I send a text message?",
+    "kind": "clarify",
+    "procedure": [
+      "No phone saved: ask which phone first"
+    ],
+    "checks": {
+      "expect_status": "needs_device",
+      "choices": 0
+    },
+    "verify_query": "",
+    "verify_keywords": []
   }
 ]

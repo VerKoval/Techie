@@ -103,11 +103,76 @@ async def _show_step(ctx: Ctx, retry: bool = False, context_note: str = "") -> N
 
 
 ASK_DEVICE = (
-    "Before we start, which phone or TV is this about? If you know the name, type it here, "
-    "for example \"Samsung J2\" or \"iPhone 8\". It is often written on the back or on the box. "
+    "Before we start, which {kind} is this about? If you know the name, type it here, "
+    "for example {example}. It is often written on the back or on the box. "
     "You can also press the + on the left. If you don't know, just type \"I don't know\"."
 )
 KIND_WORD = {"tv": "TV", "phone": "phone", "tablet": "tablet", "computer": "computer", "router": "internet box"}
+EXAMPLE = {"phone": '"Samsung J2" or "iPhone 8"', "tv": '"Samsung TV" or "LG TV"', "tablet": '"iPad" or "Galaxy Tab"',
+           "computer": '"Dell laptop" or "MacBook"', "router": '"Xfinity box"'}
+# Which kind of device her question is about, from her words. Checked in order: WhatsApp and calls
+# mean a phone even if she also says "picture".
+KIND_RX = [
+    ("tv", re.compile(r"\b(tv|television|telly|remote|channels?|netflix|roku|cable box)\b", re.I)),
+    ("tablet", re.compile(r"\b(tablet|ipad|kindle)\b", re.I)),
+    ("computer", re.compile(r"\b(computer|laptop|pc|mac|email|e-mail|printer)\b", re.I)),
+    ("router", re.compile(r"\b(internet|wi-?fi|router|modem)\b", re.I)),
+    ("phone", re.compile(r"\b(phone|cell|mobile|iphone|android|whatsapp|text(s|ing)?|calls?|ring(s|ing)?|"
+                         r"facetime|messages?)\b", re.I)),
+]
+BRANDS = re.compile(r"\b(samsung|galaxy|apple|iphone|ipad|lg|sony|roku|tcl|vizio|hisense|google|pixel|motorola|"
+                    r"moto|nokia|oneplus|xiaomi|huawei|panasonic|philips|amazon|fire tv|dell|hp|lenovo|macbook)\b", re.I)
+
+
+def _which_kind(question: str) -> str:
+    return next((k for k, rx in KIND_RX if rx.search(question)), "")
+
+
+def _device_label(d: dict) -> str:
+    return f"{d['brand']} {d['model']}" if d["model"] != d["kind"] else f"{d['brand']} {KIND_WORD.get(d['kind'], d['kind'])}"
+
+
+def _mentions(question: str, d: dict) -> bool:
+    q = question.lower()
+    return any(w and w.lower() in q for w in (d["model"] if d["model"] != d["kind"] else "", f"{d['brand']} "))
+
+
+def _ask_which(s: Session, profile: dict, kind: str) -> bool:
+    """Decide in code whether to ask which device first. True if it asked."""
+    word = KIND_WORD.get(kind, "device")
+    same = [d for d in profile["devices"] if d["kind"] == kind] if kind else []
+    named = [d for d in same if _mentions(s.question, d)]
+    if len(named) == 1:
+        return False  # she named one of hers
+    if named:
+        same = named  # e.g. "my Samsung" and she has two Samsung phones: ask between those
+    elif kind and BRANDS.search(s.question):
+        return False  # she named one that isn't saved: the Orchestrator saves it
+    if len(same) > 1 or (kind and not same) or not profile["devices"]:
+        s.status = "needs_device"
+        s.choices = [{"id": d["id"], "label": _device_label(d), "kind": d["kind"]} for d in same]
+        if s.choices:
+            s.choices.append({"id": "other", "label": f"A different {word}", "kind": kind})
+            s.message = f"Which {word} is this about?"
+        else:
+            s.message = ASK_DEVICE.format(kind=word if kind else "phone or TV",
+                                          example=EXAMPLE.get(kind, EXAMPLE["phone"]))
+        s.log("Guardrail", "needs_device", {"kind": kind, "choices": [c["label"] for c in s.choices]})
+        return True
+    return False
+
+
+QUICK_CHECK = re.compile(r"\b(silent|vibrat\w*|mute\w*|sound mode|do not disturb|focus|ring/silent|ring switch|"
+                         r"silent switch|airplane mode|flight mode)\b", re.I)
+
+
+def _obviousness(fix) -> float:
+    """The model's how_likely, plus a small code-enforced boost for quick checks she can see at a
+    glance (silent, mute, Do not disturb), capped below the most obvious fix (score 10)."""
+    score = float(fix.how_likely)
+    if QUICK_CHECK.search(fix.name) and score < 9.5:
+        score = min(score + 1.5, 9.5)
+    return score
 
 
 async def ask(user: str, question: str, on_event: Listener = None, skip_device_check: bool = False) -> Session:
@@ -122,10 +187,9 @@ async def ask(user: str, question: str, on_event: Listener = None, skip_device_c
         s.save()
         return s
 
-    if not profile["devices"] and not skip_device_check:
-        # Instructions depend on her exact model, so ask first. Her answer goes to message().
-        s.status, s.message = "needs_device", ASK_DEVICE
-        s.log("Guardrail", "needs_device", "no devices saved yet; asking which device")
+    # Instructions depend on her exact model: if it isn't clear which one, ask first.
+    # Her answer goes to message().
+    if not skip_device_check and _ask_which(s, profile, _which_kind(question)):
         s.save()
         return s
 
@@ -140,7 +204,7 @@ async def ask(user: str, question: str, on_event: Listener = None, skip_device_c
 
     # One action per step: split "do X, then Y" in code. The last part keeps the step's check.
     # Fixes are tried most likely / most obvious first: the model scores them, code orders them.
-    fixes = sorted(plan.fixes, key=lambda f: -f.how_likely) if plan.kind == "broken" else plan.fixes
+    fixes = sorted(plan.fixes, key=lambda f: -_obviousness(f)) if plan.kind == "broken" else plan.fixes
     s.log("Orchestrator", "fix_order", [f"{f.how_likely}: {f.name}" for f in fixes])
     steps = []
     for f in fixes:
@@ -226,9 +290,22 @@ async def message(session_id: str, text: str, on_event: Listener = None) -> Sess
     if s is None:
         return None
     if s.status == "needs_device":
-        # Her answer to "which device is this?". The Orchestrator saves it with remember_device.
+        # Her answer to "which device is this?".
+        choice = next((c for c in s.choices if text.strip().lower() in (c["id"].lower(), c["label"].lower())), None)
+        if choice and choice["id"] == "other":
+            # A device that isn't saved yet: ask for its name, then the Orchestrator saves it.
+            word = KIND_WORD.get(choice["kind"], "device")
+            s.choices = []
+            s.message = ASK_DEVICE.format(kind=word, example=EXAMPLE.get(choice["kind"], EXAMPLE["phone"]))
+            s.log("Guardrail", "needs_device", {"kind": choice["kind"], "choices": []})
+            s.save()
+            return s
         unknown = re.search(r"\b(don'?t|do not|dont) know|not sure|no idea\b", text, re.I)
-        question = s.question if unknown else f"{s.question}\nMy device: {text}"
+        if choice:
+            d = memory.device(s.user, choice["id"])
+            question = f"{s.question}\nThis is about her device id={choice['id']} ({memory.describe(d)})."
+        else:
+            question = s.question if unknown else f"{s.question}\nMy device: {text}"
         s.status = "done"
         s.save()
         return await ask(s.user, question, on_event, skip_device_check=True)

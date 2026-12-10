@@ -42,6 +42,10 @@ def score(case: dict, s) -> dict:
     results = {}
     results["status"] = s.status == c["expect_status"] and (
         "reason" not in c or bool(re.search(c["reason"], s.escalation_reason or "", re.I)))
+    if "choices" in c:
+        results["choices"] = len(s.choices) == c["choices"]
+    if "device" in c:
+        results["device"] = s.device_id == c["device"]
     if c["expect_status"] == "active":
         results["first_step"] = bool(steps) and bool(re.search(c["first_step"], steps[0], re.I))
         results["order"] = all(0 <= first_index(steps, a) < first_index(steps, b) for a, b in c["order"])
@@ -54,7 +58,8 @@ def score(case: dict, s) -> dict:
 async def run_case(case: dict, run: int, sem: asyncio.Semaphore) -> dict:
     user = f"eval-{case['id']}-{run}"
     d = case["device"]
-    memory.add_device(user, f"your {d['kind']}", d["kind"], d["brand"], d["model"], d["os"])
+    for d in [d] + case.get("extra_devices", []):
+        memory.add_device(user, f"your {d['kind']}", d["kind"], d["brand"], d["model"], d["os"])
     async with sem:
         try:
             s = await flow.ask(user, case["issue"])

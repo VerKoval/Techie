@@ -32,6 +32,7 @@ class Session:
     depths: list[int] = field(default_factory=list)  # per step: 0 = as planned, 1+ = broken down after she was stuck
     device_kind: str = ""  # phone, tv... decides how to ask what she sees
     screen: str = ""  # the last screen she actually described
+    choices: list[dict] = field(default_factory=list)  # for "which device?": her devices to pick from
     sources: list[str] = field(default_factory=list)
     cursor: int = 0  # index into plan of the step she is on
     tries: int = 0  # times she has been shown the current step
@@ -89,4 +90,5 @@ class Session:
             "sources": self.sources,
             "escalation_reason": self.escalation_reason or None,
             "family_summary": self.family_summary or None,
+            "choices": self.choices if self.status == "needs_device" else [],
         }

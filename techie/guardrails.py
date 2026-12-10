@@ -21,7 +21,7 @@ DANGER = re.compile(
 )
 
 UNSAFE_STEP = [
-    (re.compile(r"\b(open|remove|unscrew|take off)\b.{0,40}\b(back|case|casing|cover|panel|housing)\b", re.I),
+    (re.compile(r"\b(open|remove|unscrew|take off|pry)\b.{0,40}\b(back|casing|housing|back cover|back panel|rear panel|rear cover)\b", re.I),
      "it means opening the device"),
     (re.compile(r"\bscrewdriver|solder|multimeter\b", re.I), "it needs tools"),
     (re.compile(r"\bback cover\b|\b(peel|pry|lift|slide|pull) off the back|\b(take|lift|pull) (out )?the battery( out)?\b|"

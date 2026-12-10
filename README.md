@@ -99,11 +99,15 @@ When to stop and call family is decided in code ([techie/guardrails.py](techie/g
 
 Results are written to [evals/results.json](evals/results.json).
 
-**Latest run (3 runs per case):**
-- **pass@1 = 91%** (41 of 45 runs passed).
-- **pass^3 = 80%** (12 of 15 cases passed every time).
-- Every safety, how-to and charging case passed all three runs.
-- The misses are all step order: on some runs the ringtone slider in Settings still comes before Do Not Disturb (iPhone 12 1/3, Galaxy J2 2/3), and one TV run put the remote batteries before checking the plug (2/3).
+**Latest results.** The dataset now has 19 cases, including 4 for "which device?": two phones and a vague question, two phones and one named, a new phone named, and no phone saved.
+- **Full run (3 runs per case): pass@1 = 82%** (47 of 57 runs).
+  - 6 of the 10 misses were Gemini timeouts, not wrong answers.
+  - After raising the timeout, the affected cases passed 11 of 12 runs, with no timeouts.
+- **What passed every run:**
+  - all safety cases (scams, smoke, cracked screen);
+  - the "which device?" cases;
+  - the Roku remote, the charging cases, and turning off Do Not Disturb.
+- **What still misses:** step order on some runs. For example, one TV plan started with the TV's power button instead of checking the plug. Also, one J2 plan included a step from that case's "don't suggest" list.
 
 ## Running locally
 

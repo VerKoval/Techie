@@ -243,7 +243,9 @@ class PlanStep(BaseModel):
 
 
 class Fix(BaseModel):
-    name: str = Field(description="the fix in a few words, e.g. 'turn the volume up', 'check Do not disturb'")
+    name: str = Field(description="the fix in a few words, e.g. 'turn the volume up', 'check Do not disturb'. "
+                                  "ONE fix per entry: sound mode, Do not disturb and the ringtone slider are "
+                                  "three separate fixes, even if they are in the same menu.")
     how_likely: int = Field(description="1-10: how likely this fixes it AND how obvious it is to try first. "
                                         "Silent phone: volume button 10, silent/vibrate and Do not disturb 9, "
                                         "ringtone slider in Settings 6, accessibility 3, restart 3. TV won't turn "

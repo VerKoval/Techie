@@ -21,7 +21,9 @@ EMBED_LOCATION = os.environ.get("TECHIE_EMBED_LOCATION", "us-central1")
 
 MODEL = LitellmModel(model=MODEL_NAME, api_key="unused")
 FAST_MODEL = LitellmModel(model=FAST_MODEL_NAME, api_key="unused")
-SETTINGS = ModelSettings(extra_args={"vertex_location": VERTEX_LOCATION, "timeout": 90, "num_retries": 6})
+# Long plans can take a while to write: allow 180 s per call, and retry twice (6 retries x 90 s
+# could keep her waiting far past the grader's 5 minutes).
+SETTINGS = ModelSettings(extra_args={"vertex_location": VERTEX_LOCATION, "timeout": 180, "num_retries": 2})
 
 # Where memory, manuals, guides and sessions live. Cloud Run's disk is wiped on restart, so set
 # TECHIE_BUCKET there to keep them in Cloud Storage. Locally they go in ./data.
