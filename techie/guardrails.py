@@ -47,12 +47,41 @@ UNSAFE_STEP = [
      "it needs a repair service"),
 ]
 
-# Things she might say that mean a scam or a hacked device: never walk her through these alone.
+# Things she might say that mean a scam, a hacked device or junk taking over the screen:
+# never walk her through these alone. Written the way she'd say it, not the technical words.
 SCAM = re.compile(
-    r"\b(virus|hacked|hacker|scam|malware|someone (called|is controlling)|remote access|gift cards?|"
-    r"pop-?up (says|said|saying)|locked my (phone|computer)|pay to unlock|microsoft called|apple called)\b",
+    r"\b(virus(es)?|infected|hacked|hacker|hacking|scam(med|mer)?|fraud|malware|spyware|"
+    r"someone (called|is controlling|took over|is moving|is in)|remote access|took over my|moving (by itself|on its own)|"
+    r"gift ?cards?|itunes cards?|google play cards?|wire (the )?money|western union|bitcoin|crypto|"
+    r"(you|i|i've|i have|we) (won|have won|are a winner)|won (a|an|something|money|the|\$)|winner|prize|lottery|sweepstakes?|"
+    r"congratulations|free (iphone|phone|gift|money|vacation|cruise)|claim (your|my|the)|"
+    r"(keeps?|kept|are|is|they're|things|ads|videos|windows|messages) (\w+ )?popp?(ing)? ?up|pop-?ups|popups|"
+    r"won'?t (go away|close|stop)|can'?t (close|get rid of) (it|them|the)|"
+    r"(says|said|told me|telling me) to call|call (this|the|a) number|"
+    r"locked my (phone|computer|tablet)|phone is locked|pay to unlock|"
+    r"(microsoft|apple|amazon|google|windows|the bank|my bank|irs|medicare|social security office|police) (called|texted|emailed|says|said)|"
+    r"(grandson|granddaughter|nephew|niece) (is )?in (jail|trouble)|"
+    r"(strange|weird|funny|odd) (texts?|messages?|emails?|calls?)|click (on )?(the|a|this) link|package (delivery|is waiting)|"
+    r"doing things (by itself|on its own))\b",
     re.I,
 )
+
+# Something is asking her for personal or money details: she should never type these in alone.
+PERSONAL = re.compile(
+    r"\b(social security|social security number|ssn|ss number|social(?! media)|medicare (number|card)|"
+    r"credit card|debit card|card number|bank (account|card|details|info|number|password)|account number|routing|"
+    r"pin( number| code)?|password|passcode|verification code|security code|the code (they|it) (sent|texted)|"
+    r"date of birth|mother'?s maiden|driver'?s licen[cs]e|passport|"
+    r"(asking|asks|asked|wants|want) (me )?(for )?my (name|address|number|details|information|info|birthday|age)|"
+    r"(type|put|enter) (in )?my (name|address|details|information|info|number))\b",
+    re.I,
+)
+
+ADVICE = {
+    "danger": "If it's hot, smoking or wet, please don't touch it. Unplug it from the wall only if that's safe, and move away from it.",
+    "personal": "Please don't type that in, and don't press anything on it. Real companies don't ask for that like this.",
+    "scam": "Please don't press anything on it and don't call any number it shows. This is very likely a trick to get your money or information.",
+}
 
 JARGON = re.compile(
     r"\b(settings menu|toggle|swipe left|swipe right|interface|firmware|reboot|cache|router|wi-?fi network|"
@@ -69,12 +98,20 @@ class Decision:
     reason: str = ""
 
 
+def her_words(text: str) -> tuple[str, str]:
+    """Checks what she says. Returns (reason, what to tell her first), or ("", "")."""
+    text = text or ""
+    if m := DANGER.search(text):
+        return f"she mentioned '{m.group(0)}', which could be dangerous", ADVICE["danger"]
+    if m := PERSONAL.search(text):
+        return f"she mentioned '{m.group(0)}': something may be asking for her personal details", ADVICE["personal"]
+    if m := SCAM.search(text):
+        return f"she mentioned '{m.group(0)}', which could be a scam, junk pop ups or a hacked device", ADVICE["scam"]
+    return "", ""
+
+
 def danger_in(text: str) -> str:
-    if m := DANGER.search(text or ""):
-        return f"she mentioned '{m.group(0)}', which could be dangerous"
-    if m := SCAM.search(text or ""):
-        return f"she mentioned '{m.group(0)}', which could be a scam or a hacked device"
-    return ""
+    return her_words(text)[0]
 
 
 REMOTE_BATTERIES = re.compile(r"\bremote\b.*\bbatter|\bbatter.*\bremote\b", re.I)

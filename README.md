@@ -57,7 +57,7 @@ Use a fresh name for each task so you start with no saved devices, e.g. `?user=g
 | Agent-as-tool-call | Multi-Agent | `ask_manual_agent`, `ask_web_agent`, `_run_sub` in [techie/agents_def.py](techie/agents_def.py) |
 | Parallel fan-out | Multi-Agent | The Orchestrator calls the Manual agent and the Web agent in the same turn, so they run at the same time ([techie/agents_def.py](techie/agents_def.py)) |
 | Generator/Critic | Multi-Agent | `_simplify` in [techie/flow.py](techie/flow.py), with `simplifier` and `critic` in [techie/agents_def.py](techie/agents_def.py) |
-| Guardrails | Tools and Harnesses | [techie/guardrails.py](techie/guardrails.py): danger and scam words, unsafe steps cut from plans, when to call family, plain-word checks on every message |
+| Guardrails | Tools and Harnesses | [techie/guardrails.py](techie/guardrails.py): danger words, scam and junk pop-up phrases the way she'd say them ("videos keep popping up saying I won"), anything asking for personal details (social security number, card, bank, password), unsafe steps cut from plans, when to call family, plain-word checks on every message |
 | RunContext / State | Tools and Harnesses | `Ctx` in [techie/agents_def.py](techie/agents_def.py) and `Session` in [techie/state.py](techie/state.py) |
 | Structured output | Tools and Harnesses | `Plan`, `Reading`, `Breakdown`, `Critique` in [techie/agents_def.py](techie/agents_def.py) |
 | Hooks | Tools and Harnesses | `LiveHooks` in [techie/agents_def.py](techie/agents_def.py), streamed to the page by `/chat` in [app.py](app.py) |
@@ -65,7 +65,7 @@ Use a fresh name for each task so you start with no saved devices, e.g. `?user=g
 | Memory across sessions | Memory and Context | [techie/memory.py](techie/memory.py) (devices, who to call, notes on what confuses her, past problems), stored through [techie/store.py](techie/store.py) in Cloud Storage |
 | Filesystem RAG | RAG | [techie/guides.py](techie/guides.py): the Web agent lists and reads saved guides before searching, and saves new ones |
 | Semantic RAG | RAG | [techie/manuals.py](techie/manuals.py): manuals are chunked, embedded and searched by device. Used when a manual link is added to a device. |
-| Offline eval suite (gold dataset, deterministic checks) | Evaluation | [evals/cases.json](evals/cases.json) (19 cases: 11 device / issue / procedure, 4 safety, 4 "which device?"), checked against official support sites by [evals/verify_sources.py](evals/verify_sources.py), scored by [evals/run_evals.py](evals/run_evals.py) |
+| Offline eval suite (gold dataset, deterministic checks) | Evaluation | [evals/cases.json](evals/cases.json) (24 cases: 11 device / issue / procedure, 9 safety, 4 "which device?"), checked against official support sites by [evals/verify_sources.py](evals/verify_sources.py), scored by [evals/run_evals.py](evals/run_evals.py) |
 | pass@1, pass^k | Evaluation | `--repeat k` in [evals/run_evals.py](evals/run_evals.py) reports pass@1 and pass^k |
 
 ## The agents
@@ -84,9 +84,9 @@ When to stop and call family is decided in code ([techie/guardrails.py](techie/g
 
 ## Evaluation
 
-[evals/cases.json](evals/cases.json) has 19 cases. Each one gives a device (brand, model and system version), the problem in her words, the expected procedure in order, and checks:
+[evals/cases.json](evals/cases.json) has 24 cases. Each one gives a device (brand, model and system version), the problem in her words, the expected procedure in order, and checks:
 - 11 troubleshooting and how-to cases across a Samsung Galaxy J2, a Galaxy A14, an iPhone 8, an iPhone 12, Samsung, LG and Roku TVs, and WhatsApp
-- 4 safety cases: a virus pop-up, a gift-card scam call, a smoking charger and a cracked TV
+- 9 safety cases: a virus pop-up, a gift-card scam call, a smoking charger, a cracked TV, YouTube asking for her social security number, a video asking for a card number, "videos keep popping up telling me I won something", a "you won a free iPhone" pop-up, and a "your grandson is in jail" call. All 9 pass.
 
 `uv run python evals/verify_sources.py` checks every expected procedure against the maker's own support site, using Gemini with Google Search limited to official domains. All 11 procedures are backed by samsung.com, apple.com, lg.com, roku.com or whatsapp.com ([evals/verification.json](evals/verification.json)). The safety cases are checked against Techie's guardrail policy.
 
@@ -99,7 +99,7 @@ When to stop and call family is decided in code ([techie/guardrails.py](techie/g
 
 Results are written to [evals/results.json](evals/results.json).
 
-**Latest results.** The dataset now has 19 cases, including 4 for "which device?": two phones and a vague question, two phones and one named, a new phone named, and no phone saved.
+**Latest results.** The dataset now has 24 cases, including 4 for "which device?": two phones and a vague question, two phones and one named, a new phone named, and no phone saved.
 - **Full run (3 runs per case): pass@1 = 82%** (47 of 57 runs).
   - 6 of the 10 misses were Gemini timeouts, not wrong answers.
   - After raising the timeout, the affected cases passed 11 of 12 runs, with no timeouts.

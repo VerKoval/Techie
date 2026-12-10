@@ -29,13 +29,15 @@ def _family(profile: dict) -> str:
     return f["name"] + (f" at {f['phone']}" if f.get("phone") else "")
 
 
-def _escalate(s: Session, profile: dict, reason: str) -> None:
+def _escalate(s: Session, profile: dict, reason: str, advice: str = "") -> None:
     tried = list(dict.fromkeys(a.technical.rstrip(". ") for a in s.attempts if a.outcome))
     s.status = "escalated"
     s.escalation_reason = reason
     s.message = (
-        f"Let's stop here. You did everything right, and this needs a person to look at it. "
-        f"Please call {_family(profile)} and tell them: \"{s.problem or s.question}\"."
+        (f"{advice}\n\n" if advice else "")
+        + "Let's stop here. "
+        + ("You did the right thing asking me first. " if advice else "You did everything right, and this needs a person to look at it. ")
+        + f"Please call {_family(profile)} and tell them: \"{s.problem or s.question}\"."
     )
     s.family_summary = (f"{s.problem or s.question} ({s.device_name or 'no device matched'}). "
                         f"Stopped because {reason}. "
@@ -181,9 +183,10 @@ async def ask(user: str, question: str, on_event: Listener = None, skip_device_c
     s.listener = on_event
     ctx = Ctx(session=s, profile=profile)
 
-    if danger := guardrails.danger_in(question):
+    danger, advice = guardrails.her_words(question)
+    if danger:
         s.problem = question
-        _escalate(s, profile, danger)
+        _escalate(s, profile, danger, advice)
         s.save()
         return s
 
@@ -313,8 +316,9 @@ async def message(session_id: str, text: str, on_event: Listener = None) -> Sess
         return await ask(s.user, text, on_event)  # the last problem is over: this is a new one
     profile = memory.profile(s.user)
 
-    if danger := guardrails.danger_in(text):
-        _escalate(s, profile, danger)
+    danger, advice = guardrails.her_words(text)
+    if danger:
+        _escalate(s, profile, danger, advice)
         s.save()
         return s
 
