@@ -15,7 +15,7 @@ import json
 from dataclasses import dataclass, field
 from typing import Literal
 
-from agents import ModelSettings, Agent, RunContextWrapper, RunHooks, Runner, function_tool
+from agents import Agent, RunContextWrapper, RunHooks, Runner, function_tool
 from pydantic import BaseModel, Field
 
 from . import config, guides, manuals, websearch
@@ -353,9 +353,7 @@ Her recent problems:
 orchestrator = Agent(
     name="Orchestrator",
     instructions=orchestrator_instructions,
-    # Its first move is always a tool call (the SDK resets this to "auto" after a tool runs), so
-    # it can't skip the Manual and Web agents even when a checked guide is in its instructions.
-    model=config.MODEL, model_settings=config.SETTINGS.resolve(ModelSettings(tool_choice="required")),
+    model=config.MODEL, model_settings=config.SETTINGS,
     tools=[remember_device, ask_manual_agent, ask_web_agent],
     output_type=Plan,
 )
