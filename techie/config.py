@@ -10,7 +10,7 @@ set_tracing_disabled(True)
 # Gemini on Vertex through LiteLLM. On Cloud Run the service account authenticates; no API key.
 # Which project pays for Gemini: an env var wins, otherwise the class project. Without this,
 # LiteLLM falls back to gcloud's default project, which may not have Vertex AI turned on.
-os.environ.setdefault("VERTEXAI_PROJECT", os.environ.get("GOOGLE_CLOUD_PROJECT", "receipts-closet"))
+os.environ.setdefault("VERTEXAI_PROJECT", os.environ.get("GOOGLE_CLOUD_PROJECT", "techie-517303"))
 
 MODEL_NAME = os.environ.get("TECHIE_MODEL", "vertex_ai/gemini-3.5-flash")
 FAST_MODEL_NAME = os.environ.get("TECHIE_FAST_MODEL", "vertex_ai/gemini-3.5-flash-lite")
