@@ -280,16 +280,15 @@ def orchestrator_instructions(ctx: RunContextWrapper[Ctx], agent: Agent) -> str:
     devices = "\n".join(f"- id={d['id']}: {d['name']} ({d['kind']}, {d['brand']} {d['model']}, "
                         f"system: {d.get('os') or 'NOT KNOWN'})" for d in p["devices"]) or "- none registered"
     recent = "\n".join(f"- {h.get('problem')}: {h.get('outcome')}" for h in p["history"][-5:]) or "- none"
-    checked = "\n\n".join(f"### {g['name']}\n{g['text']}" for d in p["devices"] for g in guides.checked_guides(d["id"]))
-    checked_block = (f"""
+    has_checked = any(guides.checked_guides(d["id"]) for d in p["devices"])
+    checked_block = ("""
 
-GUIDES CHECKED BY FAMILY (tested by hand on her real phone). If one matches the question, it wins
-over the manual and the web: build the plan from its steps exactly, in its order, with its words,
-and do not add other fixes before or between them.
-You must STILL do step 3 first: call ask_manual_agent and ask_web_agent together, every time. Leave out its steps for checking the screen,
-waking or unlocking the phone, and finding an app on the home screen: the system does those itself.
-
-{checked}""" if checked else "")
+Her phone has GUIDES CHECKED BY FAMILY (tested by hand on her real phone). The Manual agent returns
+them as the "family manual" and the Web agent lists them as "CHECKED BY FAMILY". If one matches the
+question, it wins over everything else: build the plan from its steps exactly, in its order, with
+its words, and do not add other fixes before or between them. Leave out its steps for checking the
+screen, waking or unlocking the phone, and finding an app on the home screen: the system does those
+itself.""" if has_checked else "")
     return f"""\
 You coordinate a team that helps an older woman with her phone, TV and other devices.
 
