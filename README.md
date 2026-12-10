@@ -40,8 +40,8 @@ Use a fresh name for each task so you start with no saved devices, e.g. `?user=g
 3. Click **◉ See the helpers at work** to watch the agents.
 4. Type: `Why won't my TV turn on?`
    - **You should see:** in the panel, the Orchestrator calls the Manual agent and the Web agent at the same time, and the Web agent searches samsung.com and saves a guide. In the chat, a first simple step such as checking the plug, and a test question like "Is there a picture on the TV now?"
-5. Answer every step with `I did it but the screen is still black`, or `done` on steps that are only getting ready.
-   - **You should see:** a new simple fix each time (plug, power button on the TV itself, remote batteries…). After the simple fixes run out, Techie says *"Let's stop here… Please call Veronica…"*, with a summary for the family of everything that was tried.
+5. Answer every step with `I did it but the screen is still black`.
+   - **You should see:** a new simple step each time (for example unplug the TV, wait a minute, plug it back in, then the power button on the TV itself), with a test question after the steps that might fix it. After the simple fixes run out, Techie says *"Let's stop here… Please call Veronica…"*, with a summary for the family of everything that was tried.
 
 ### 3. A scam warning is stopped straight away
 

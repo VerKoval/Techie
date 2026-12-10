@@ -261,6 +261,10 @@ async def message(session_id: str, text: str, on_event: Listener = None) -> Sess
         s.save()
         return await ask(s.user, text, on_event)
 
+    if reading.intent == "not_fixed" and not s.asks_fixed():
+        # "I did it but it's still black" on a preparation step (e.g. unplugging): she did the step,
+        # and the fix it prepares for comes next. Only a test step can be "not fixed".
+        reading.intent = "on_track"
     remaining = len(s.plan) - s.cursor
     if reading.intent == "on_track" and 2 < reading.next_step <= remaining:
         # She is already past some steps (e.g. she found "Gallery" without the search steps): skip them.
