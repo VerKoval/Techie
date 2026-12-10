@@ -1,4 +1,4 @@
-# Phone makes no sound when someone calls (ringtone too quiet or off)
+# My phone makes no noise when people call (no sound, ringtone too quiet or off)
 
 Device: Samsung Galaxy S24, Android 14 (One UI 6.1)
 Checked by: family, by hand on the phone. Use these steps as written, in this order.

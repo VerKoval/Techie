@@ -266,7 +266,7 @@
     </div>
   </div></div>
   <form class="composer" id="composer"><div class="wrap">
-    <textarea id="text" placeholder="Type here… for example: I want to send a picture to Vera" aria-label="Your message"></textarea>
+    <textarea id="text" placeholder="Type here… for example: I want to send a message to a friend" aria-label="Your message"></textarea>
     <button id="send">Send</button>
   </div></form>
 </main>
@@ -321,7 +321,7 @@ const FRIENDLY = {
   "Web agent:save_guide": "Saving these instructions for next time", "Simplifier:start": "Writing it simply",
   "Critic:rejected": "Making it clearer", "Listener:start": "Reading your message",
 };
-const EXAMPLES = [["📸", "I want to send a photo to my friend"], ["📺", "Why won't my TV turn on?"], ["🔔", "My phone is very quiet when people call"]];
+const EXAMPLES = [["🖼️", "How do I see my photos?"], ["🔔", "My phone makes no noise when people call"], ["💬", "I want to send a message to a friend"]];
 
 if (location.protocol === "file:") $("file-banner").hidden = false;
 
@@ -402,7 +402,7 @@ function showReply(r) {
     $("text").placeholder = "For example: Samsung J2";
   } else {
     sessionId = "";  // the next message starts a new problem
-    $("text").placeholder = "Type here… for example: I want to send a picture to Vera";
+    $("text").placeholder = "Type here… for example: I want to send a message to a friend";
   }
   add(html, cls);
   loadProfile();  // the agent may have remembered a new device

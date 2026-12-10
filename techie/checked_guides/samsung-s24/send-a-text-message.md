@@ -1,4 +1,4 @@
-# Send a text message to someone (Messages)
+# I want to send a message to a friend (send a text message in Messages)
 
 Device: Samsung Galaxy S24, Android 14 (One UI 6.1)
 Checked by: family, by hand on the phone. Use these steps as written, in this order.
