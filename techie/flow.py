@@ -38,8 +38,9 @@ OFF = re.compile(r"\b(off|black|dark|blank|dead|nothing|not on|isn'?t on|won'?t 
                  r"(don'?t|do not) know how to turn)\b", re.I)
 PHONE_OFF = re.compile(r"\b(phone|screen) (is |was |went |has gone |turned )?(still )?(off|black|dark|blank|dead)\b|"
                        r"turn (on )?my phone( on)?|my phone on\b|(phone|screen) (won'?t|doesn'?t|isn'?t) (turn|come|go) on", re.I)
-ON = re.compile(r"\b(pictures|apps?|icons?|little|squares|messages|camera|gallery|settings|whatsapp|"
-                r"phone app|contacts|chrome|google|play store|youtube)\b", re.I)
+# The screen with all the little pictures. Anything else she describes on a lit, unlocked screen
+# (names, a chat, a video, one app) means she is inside an app.
+ON = re.compile(r"\b(pictures|apps|icons?|little|squares|home screen|main screen)\b", re.I)
 LOCKED = re.compile(r"\b(time|clock|date|lock(ed)?|unlock|swipe|slide|code|pin|password|passcode|pattern|"
                     r"fingerprint|face|numbers|notifications?)\b", re.I)
 NO_CODE = re.compile(r"\b(don'?t|do not|can'?t|cannot) (know|remember)\b|\bforgot\b", re.I)
@@ -84,7 +85,16 @@ async def _screen(ctx: "Ctx", profile: dict, text: str) -> bool:
             s.log("Guardrail", "screen", {"said": text, "next": "ask what she sees"})
             return True
         else:
-            return False  # she is somewhere else (inside an app?): the Listener reads it
+            # The screen is on and she describes something else ("a bunch of names"): she is inside
+            # an app. Go back to the screen with all the little pictures (on a Samsung: the circle
+            # at the bottom middle), then carry on as planned.
+            done("inside an app: go to the home screen", [phone_basics.home_step(device)])
+    elif phone_basics.is_home(cur) and (ON.search(text) or re.fullmatch(
+            r"\W*(ok(ay)?|done|yes|did it|i did( it)?|pressed( it)?|i pressed( it)?)\W*", text, re.I)):
+        # She pressed the circle and sees the little pictures (her "pictures" are the home
+        # screen, not her photos): carry on with the plan.
+        s.screen = "the screen with all the little pictures"
+        done("on the home screen")
     elif phone_basics.is_wake(cur) or cur == phone_basics.HOLD:
         if OFF.search(text) and not (ON.search(text) or LOCKED.search(text)):
             if cur == phone_basics.HOLD:
