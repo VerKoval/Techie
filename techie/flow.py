@@ -246,9 +246,14 @@ def _device_label(d: dict) -> str:
     return f"{d['brand']} {d['model']}" if d["model"] != d["kind"] else f"{d['brand']} {KIND_WORD.get(d['kind'], d['kind'])}"
 
 
+GENERIC_NAMES = {"phone", "my phone", "your phone", "tv", "my tv", "your tv", "tablet", "computer", "device"}
+
+
 def _mentions(question: str, d: dict) -> bool:
     q = question.lower()
-    return any(w and w.lower() in q for w in (d["model"] if d["model"] != d["kind"] else "", f"{d['brand']} "))
+    name = (d.get("name") or "").strip().lower()
+    nick = name if name and name not in GENERIC_NAMES else ""
+    return any(w and w.lower() in q for w in (d["model"] if d["model"] != d["kind"] else "", f"{d['brand']} ", nick))
 
 
 def _ask_which(s: Session, profile: dict, kind: str) -> bool:
@@ -264,7 +269,12 @@ def _ask_which(s: Session, profile: dict, kind: str) -> bool:
         return False  # she named one that isn't saved: the Orchestrator saves it
     if len(same) > 1 or (kind and not same) or not profile["devices"]:
         s.status = "needs_device"
-        s.choices = [{"id": d["id"], "label": _device_label(d), "kind": d["kind"]} for d in same]
+        # Her own nickname for each device ("Grandma's phone"), not the brand. Two with the same
+        # nickname get the model added so she can tell them apart.
+        names = [(d.get("name") or "").strip() or _device_label(d) for d in same]
+        s.choices = [{"id": d["id"], "kind": d["kind"],
+                      "label": n if names.count(n) == 1 else f"{n} ({d['model'] if d['model'] != d['kind'] else d['brand']})"}
+                     for d, n in zip(same, names)]
         if s.choices:
             s.choices.append({"id": "other", "label": f"A different {word}", "kind": kind})
             s.message = f"Which {word} is this about?"
