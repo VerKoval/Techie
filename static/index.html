@@ -224,28 +224,74 @@
   .plus { background: linear-gradient(135deg, var(--sun), #f59a3d); }
   .save { background: linear-gradient(135deg, #17a097, var(--teal-2)); }
   #panel { background: linear-gradient(180deg, #f4efff, #fffdf8 30%); }
+  .lang { display: inline-flex; background: #fff; border: 2px solid #d9cdf5; border-radius: 14px; padding: 3px; gap: 3px; margin-right: 10px; }
+  .lang button { background: none; color: var(--soft); font-weight: 800; font-size: 15px; padding: 6px 12px; border-radius: 10px; }
+  .lang button[aria-pressed="true"] { background: linear-gradient(135deg, var(--teal), #5b6fe0); color: #fff; }
+  header.top .right { display: flex; align-items: center; }
+  /* ---------- manual viewer */
+  .manual-btn { background: linear-gradient(135deg, #ffc94a, #f59a3d); color: var(--ink); font-size: 15px; padding: 9px 16px; font-weight: 800;
+                margin-right: 10px; box-shadow: 0 3px 0 #d98a26; }
+  #manual-view { position: fixed; inset: 0; z-index: 80; background: rgba(35,40,58,.45); display: grid; place-items: center; padding: 24px; }
+  #manual-view[hidden] { display: none; }
+  .mv { width: min(1100px, 96vw); height: min(820px, 92vh); background: #fffdf8; border-radius: 28px; display: grid;
+        grid-template-columns: 260px 1fr; overflow: hidden; box-shadow: 0 30px 80px -20px rgba(35,40,58,.6); }
+  .mv-side { background: linear-gradient(180deg, #ffe7a8, #fff1cf 40%, #e8f6f3); padding: 22px 16px; overflow-y: auto; border-right: 2px solid var(--line); }
+  .mv-side h2 { font: 700 24px "Fraunces", Georgia, serif; margin: 0 0 14px; }
+  .mv-dev { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; background: #fff; border: 2px solid var(--line);
+            border-radius: 18px; padding: 10px; margin-bottom: 10px; font-size: 16px; font-weight: 800; }
+  .mv-dev .pic { flex: 0 0 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; }
+  .mv-dev .pic svg { width: 34px; height: 34px; }
+  .mv-dev small { display: block; font-weight: 600; color: var(--soft); font-size: 13px; }
+  .mv-dev[aria-current="true"] { border-color: var(--teal); box-shadow: 0 4px 0 rgba(19,138,131,.35); }
+  .mv-main { overflow-y: auto; padding: 26px 34px 40px; position: relative; }
+  .mv-close { position: sticky; top: 0; float: right; background: #fff; border: 2px solid var(--line); width: 44px; height: 44px;
+              border-radius: 50%; font-size: 24px; line-height: 1; color: var(--soft); z-index: 2; }
+  .mv-head { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; }
+  .mv-head .pic { width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center; }
+  .mv-head .pic svg { width: 54px; height: 54px; }
+  .mv-head h1 { font: 700 32px "Fraunces", Georgia, serif; margin: 0; }
+  .mv-head .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .chip { font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #efe8ff; color: var(--plum); }
+  .chip.ok { background: var(--ok-soft); color: var(--ok); }
+  .guide { background: #fff; border: 2px solid var(--line); border-radius: 24px; padding: 22px 26px; margin: 18px 0; box-shadow: var(--shadow); }
+  .guide h2 { font: 700 24px "Fraunces", Georgia, serif; margin: 0 0 6px; }
+  .guide h3 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--coral); margin: 18px 0 10px; }
+  .guide .meta { color: var(--soft); font-size: 15px; margin: 2px 0; }
+  .guide .file { font: 12px ui-monospace, Consolas, monospace; color: #9a948a; margin-top: 4px; }
+  .steps { list-style: none; padding: 0; margin: 0; counter-reset: s; display: grid; gap: 10px; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start;
+              background: #fffaf0; border-radius: 16px; padding: 12px 14px; font-size: 17px; line-height: 1.45; }
+  .steps li::before { content: counter(s); width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+                      background: linear-gradient(135deg, var(--teal), #5b6fe0); color: #fff; font-weight: 800; }
+  .steps li q { quotes: "“" "”"; background: #ffe9a6; border-radius: 6px; padding: 0 4px; font-weight: 800; }
+  .notes { background: #eef7ff; border-left: 5px solid #5b9bea; border-radius: 12px; padding: 10px 16px; margin: 0; }
+  .notes li { margin: 6px 0 6px 18px; font-size: 16px; }
+  .pdf-page { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 16px 20px; margin: 12px 0; }
+  .pdf-page b { display: inline-block; font-size: 13px; color: var(--plum); background: #efe8ff; border-radius: 999px; padding: 2px 10px; margin-bottom: 8px; }
+  .pdf-page p { white-space: pre-wrap; margin: 0; font-size: 15px; line-height: 1.5; color: #3a3f52; }
+  .mv-empty { color: var(--soft); background: #fff; border: 2px dashed #ecd9b6; border-radius: 18px; padding: 18px; }
 </style>
 </head>
 <body>
 <aside>
   <div class="brand"><span id="brand-mascot"></span><span class="brand-name">Tech<b>ie</b></span></div>
-  <p class="tag">Your patient helper for phones and TVs. No rush, no silly questions.</p>
+  <p class="tag" data-t>Your patient helper for phones and TVs. No rush, no silly questions.</p>
 
-  <div class="side-head"><h2>My devices</h2><button class="plus" id="add-btn" title="Add a device" aria-label="Add a device">+</button></div>
+  <div class="side-head"><h2 data-t>My devices</h2><button class="plus" id="add-btn" title="Add a device" aria-label="Add a device" data-tt>+</button></div>
   <form class="add" id="add-form" hidden>
-    <label>What do you call it?<input id="d-name" placeholder="my TV" required></label>
-    <label>Type
+    <label><span data-t>What do you call it?</span><input id="d-name" placeholder="my TV" data-tp required></label>
+    <label><span data-t>Type</span>
       <select id="d-kind">
-        <option value="phone">Phone</option><option value="tv">TV</option><option value="tablet">Tablet</option>
-        <option value="computer">Computer</option><option value="router">Internet box / router</option>
-        <option value="other">Other</option>
+        <option value="phone" data-t>Phone</option><option value="tv" data-t>TV</option><option value="tablet" data-t>Tablet</option>
+        <option value="computer" data-t>Computer</option><option value="router" data-t>Internet box / router</option>
+        <option value="other" data-t>Other</option>
       </select>
     </label>
-    <label>Brand<input id="d-brand" placeholder="Samsung" required></label>
-    <label>Model<input id="d-model" placeholder="UN55TU7000"></label>
-    <label>System, if you know it (optional)<input id="d-os" placeholder="Android 7, iOS 17…"></label>
-    <label>Manual link (optional)<input id="d-manual" placeholder="https://…/manual.pdf"></label>
-    <div class="row"><button type="submit" class="save" id="d-save">Save</button><button type="button" class="cancel" id="d-cancel">Cancel</button></div>
+    <label><span data-t>Brand</span><input id="d-brand" placeholder="Samsung" required></label>
+    <label><span data-t>Model</span><input id="d-model" placeholder="UN55TU7000"></label>
+    <label><span data-t>System, if you know it (optional)</span><input id="d-os" placeholder="Android 7, iOS 17…"></label>
+    <label><span data-t>Manual link (optional)</span><input id="d-manual" placeholder="https://…/manual.pdf"></label>
+    <div class="row"><button type="submit" class="save" id="d-save" data-t>Save</button><button type="button" class="cancel" id="d-cancel" data-t>Cancel</button></div>
     <span class="small-note" id="d-status"></span>
   </form>
   <div id="devices"></div>
@@ -256,36 +302,106 @@
   <div class="banner" id="file-banner" hidden>
     This page needs the Techie server. Start it, then open <b>http://localhost:8000</b> instead of the file.
   </div>
-  <header class="top"><span class="title" id="title">Ask me anything about your devices</span><button class="watch" id="watch" aria-pressed="false">◉ See the helpers at work</button></header>
+  <header class="top"><span class="title" id="title" data-t>Ask me anything about your devices</span><div class="right"><button class="manual-btn" id="manual-btn" data-t>📖 Manuals</button><div class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="ru">RU</button></div><button class="watch" id="watch" aria-pressed="false" data-t>◉ See the helpers at work</button></div></header>
   <div id="thread"><div class="wrap" id="messages">
     <div id="hero">
       <div class="hero">
         <div class="big-mascot" id="big-mascot"></div>
         <div>
-          <h1>Hi, I'm <span>Techie!</span></h1>
-          <p>Tell me what's going on with your phone, TV or computer, in your own words. We'll fix it together, one small step at a time.</p>
+          <h1 data-th>Hi, I'm <span>Techie!</span></h1>
+          <p data-t>Tell me what's going on with your phone, TV or computer, in your own words. We'll fix it together, one small step at a time.</p>
           <div class="devices-strip" id="hero-devices"></div>
         </div>
       </div>
-      <div class="examples-title">Try asking</div>
+      <div class="examples-title" data-t>Try asking</div>
       <div class="examples" id="examples"></div>
     </div>
   </div></div>
   <form class="composer" id="composer"><div class="wrap">
     <textarea id="text" placeholder="Type here… for example: I want to send a message to a friend" aria-label="Your message"></textarea>
-    <button id="send">Send</button>
+    <button id="send" data-t>Send</button>
   </div></form>
 </main>
 
+<div id="manual-view" hidden>
+  <div class="mv" role="dialog" aria-modal="true">
+    <nav class="mv-side"><h2 data-t>Her manuals</h2><div id="mv-devices"></div></nav>
+    <div class="mv-main"><button class="mv-close" id="mv-close" aria-label="Close">×</button><div id="mv-body"></div></div>
+  </div>
+</div>
+
 <section id="panel" hidden>
-  <div class="ph" id="panel-head" title="Drag to move. Drag the bottom-right corner to resize."><span>The helpers at work</span><span class="grip">⠿ drag to move · corner to resize</span><span id="lane-count"></span><button class="close" id="panel-close" aria-label="Close">×</button></div>
-  <div class="legend"><i style="color:#b8afa3">■ start</i><i style="color:#c99a1e">■ tool</i><i style="color:#4fbf7f">■ done / approved</i><i style="color:#e0786c">■ rejected</i><i style="color:#8a63d2">■ guardrail</i><i>click a box to expand</i></div>
-  <div id="lanes"><div class="hint">Ask something; each helper gets a column as it starts.</div></div>
+  <div class="ph" id="panel-head" title="Drag to move. Drag the bottom-right corner to resize."><span data-t>The helpers at work</span><span class="grip" data-t>⠿ drag to move · corner to resize</span><span id="lane-count"></span><button class="close" id="panel-close" aria-label="Close">×</button></div>
+  <div class="legend"><i style="color:#b8afa3" data-t>■ start</i><i style="color:#c99a1e" data-t>■ tool</i><i style="color:#4fbf7f" data-t>■ done / approved</i><i style="color:#e0786c" data-t>■ rejected</i><i style="color:#8a63d2" data-t>■ guardrail</i><i data-t>click a box to expand</i></div>
+  <div id="lanes"><div class="hint" data-t>Ask something; each helper gets a column as it starts.</div></div>
 </section>
 
 <script>
 const USER = new URLSearchParams(location.search).get("user") || "grandma";
 const $ = (id) => document.getElementById(id);
+/* ---------------- English / Russian */
+const RU = {
+  "Your patient helper for phones and TVs. No rush, no silly questions.": "Ваш терпеливый помощник с телефоном и телевизором. Без спешки — глупых вопросов не бывает.",
+  "My devices": "Мои устройства", "Add a device": "Добавить устройство",
+  "What do you call it?": "Как вы его называете?", "my TV": "мой телевизор", "Type": "Тип",
+  "Phone": "Телефон", "TV": "Телевизор", "Tablet": "Планшет", "Computer": "Компьютер",
+  "Internet box / router": "Интернет-роутер", "Other": "Другое", "Brand": "Марка", "Model": "Модель",
+  "System, if you know it (optional)": "Система, если знаете (необязательно)",
+  "Manual link (optional)": "Ссылка на инструкцию (необязательно)", "Save": "Сохранить", "Cancel": "Отмена",
+  "Ask me anything about your devices": "Спросите меня о ваших устройствах",
+  "◉ See the helpers at work": "◉ Как работают помощники",
+  "Hi, I'm <span>Techie!</span>": "Привет, я <span>Techie!</span>",
+  "Tell me what's going on with your phone, TV or computer, in your own words. We'll fix it together, one small step at a time.":
+    "Расскажите своими словами, что случилось с телефоном, телевизором или компьютером. Мы всё исправим вместе, по одному маленькому шагу.",
+  "Try asking": "Попробуйте спросить", "Send": "Отправить",
+  "Type here… for example: I want to send a message to a friend": "Пишите здесь… например: Я хочу отправить сообщение подруге",
+  "Tell me what you see… for example: I see lots of little pictures": "Опишите, что вы видите… например: Я вижу много маленьких картинок",
+  "For example: Samsung J2": "Например: Samsung J2", "I don't know": "Не знаю", "For your family: ": "Для вашей семьи: ",
+  "No devices yet. Press + to add one, or just mention it in the chat (\"my Samsung TV\").": "Пока нет устройств. Нажмите +, чтобы добавить, или просто упомяните его в чате («мой телевизор Samsung»).",
+  "Remove": "Удалить", "Remove this device?": "Удалить это устройство?", "manual ✓": "инструкция ✓",
+  "Saving and reading the manual (this can take a minute)…": "Сохраняю и читаю инструкцию (это может занять минуту)…",
+  "Saving…": "Сохраняю…", "Saved, but the manual couldn't be read: ": "Сохранено, но инструкцию не удалось прочитать: ",
+  "Couldn't save: ": "Не удалось сохранить: ",
+  "I couldn't reach Techie (": "Не удалось связаться с Techie (", "). Is the server running?": "). Сервер запущен?",
+  "Thinking": "Думаю",
+  "How do I see my photos?": "Как посмотреть мои фотографии?",
+  "My phone makes no noise when people call": "Мой телефон не звонит, когда мне звонят",
+  "I want to send a message to a friend": "Я хочу отправить сообщение подруге",
+  "The helpers at work": "Помощники за работой", "⠿ drag to move · corner to resize": "⠿ перетащите, чтобы сдвинуть · угол — размер",
+  "■ start": "■ начало", "■ tool": "■ инструмент", "■ done / approved": "■ готово / одобрено", "■ rejected": "■ отклонено",
+  "■ guardrail": "■ защита", "click a box to expand": "нажмите на блок, чтобы раскрыть",
+  "Ask something; each helper gets a column as it starts.": "Задайте вопрос: у каждого помощника появится своя колонка.",
+  "routes the question, plans the steps": "разбирает вопрос, составляет шаги", "reads her device manuals": "читает инструкции к её устройствам",
+  "web search + guides it saved": "поиск в интернете + сохранённые инструкции", "one plain step at a time": "по одному простому шагу",
+  "is it simple and safe?": "просто и безопасно?", "reads what she typed": "читает, что она написала", "code: when to stop": "код: когда остановиться",
+  "Working out which device you mean": "Выясняю, о каком устройстве речь", "Remembering your device": "Запоминаю ваше устройство",
+  "Reading your manual": "Читаю инструкцию", "Looking online": "Ищу в интернете", "Found instructions I saved before": "Нашлась сохранённая инструкция",
+  "Searching the web": "Ищу в интернете", "Saving these instructions for next time": "Сохраняю инструкцию на будущее",
+  "Writing it simply": "Пишу попроще", "Making it clearer": "Делаю понятнее", "Reading your message": "Читаю ваше сообщение",
+  "turn": "ход", "helpers": "помощников", "Step": "Шаг", "of": "из",
+  "📖 Manuals": "📖 Инструкции", "Her manuals": "Её инструкции", "Checked by family": "Проверено семьёй",
+  "Family manual": "Семейная инструкция", "PDF manual": "Инструкция PDF", "Page": "Страница",
+  "No manual for this device yet. Add a manual link with + to see it here.": "Для этого устройства пока нет инструкции. Добавьте ссылку на инструкцию через +, и она появится здесь.",
+  "Shown exactly as stored": "Показано так, как хранится", "Loading…": "Загрузка…", "Open the original": "Открыть оригинал",
+  "your phone": "Телефон", "my TV": "мой телевизор",
+};
+let LANG = localStorage.getItem("techieLang") === "ru" ? "ru" : "en";
+const T = (s) => (LANG === "ru" && RU[s] !== undefined ? RU[s] : s);
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("[data-t]").forEach((el) => { el.dataset.en ??= el.textContent; el.textContent = T(el.dataset.en); });
+  document.querySelectorAll("[data-th]").forEach((el) => { el.dataset.en ??= el.innerHTML; el.innerHTML = T(el.dataset.en); });
+  document.querySelectorAll("[data-tp]").forEach((el) => { el.dataset.en ??= el.placeholder; el.placeholder = T(el.dataset.en); });
+  document.querySelectorAll("[data-tt]").forEach((el) => { el.dataset.en ??= el.title; el.title = el.ariaLabel = T(el.dataset.en); });
+  document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === LANG));
+  if (!sessionId) $("text").placeholder = T("Type here… for example: I want to send a message to a friend");
+  if (typeof renderExamples === "function") renderExamples();
+  if (typeof loadProfile === "function") loadProfile();
+}
+document.querySelectorAll(".lang button").forEach((b) => b.onclick = () => {
+  LANG = b.dataset.lang; localStorage.setItem("techieLang", LANG); applyLang();
+});
+
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // Drawn device pictures: no image files, no product photos.
 const S = (body) => `<svg viewBox="0 0 64 64" fill="none" stroke="#1f6f6b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
@@ -340,14 +456,14 @@ async function loadProfile() {
     const p = await (await fetch(`/users/${encodeURIComponent(USER)}`)).json();
     $("devices").innerHTML = p.devices.length ? p.devices.map((d) => `
       <div class="device k-${esc(d.kind)}"><span class="pic">${deviceSvg(d.kind)}</span>
-        <div><div class="name">${esc(d.name)}</div><div class="meta">${esc(d.brand)} ${esc(d.model !== d.kind ? d.model : "")}${d.os ? " · " + esc(d.os) : ""}${d.has_manual ? " · manual ✓" : ""}</div></div>
-        <button class="remove" data-id="${esc(d.id)}" title="Remove">×</button></div>`).join("")
-      : `<p class="empty">No devices yet. Press + to add one, or just mention it in the chat ("my Samsung TV").</p>`;
+        <div><div class="name">${esc(T(d.name))}</div><div class="meta">${esc(d.brand)} ${esc(d.model !== d.kind ? d.model : "")}${d.os ? " · " + esc(d.os) : ""}${d.has_manual ? " · " + T("manual ✓") : ""}</div></div>
+        <button class="remove" data-id="${esc(d.id)}" title="${T("Remove")}">×</button></div>`).join("")
+      : `<p class="empty">${esc(T('No devices yet. Press + to add one, or just mention it in the chat ("my Samsung TV").'))}</p>`;
   } catch { /* the banner explains if the server is missing */ }
 }
 $("devices").onclick = async (e) => {
   const id = e.target.dataset?.id;
-  if (!id || !confirm("Remove this device?")) return;
+  if (!id || !confirm(T("Remove this device?"))) return;
   await fetch(`/users/${encodeURIComponent(USER)}/devices/${encodeURIComponent(id)}`, { method: "DELETE" });
   loadProfile();
 };
@@ -357,7 +473,7 @@ $("add-form").onsubmit = async (e) => {
   e.preventDefault();
   const manual = $("d-manual").value.trim();
   $("d-save").disabled = true;
-  $("d-status").textContent = manual ? "Saving and reading the manual (this can take a minute)…" : "Saving…";
+  $("d-status").textContent = manual ? T("Saving and reading the manual (this can take a minute)…") : T("Saving…");
   try {
     const r = await fetch(`/users/${encodeURIComponent(USER)}/devices`, {
       method: "POST", headers: { "content-type": "application/json" },
@@ -365,15 +481,19 @@ $("add-form").onsubmit = async (e) => {
                              model: $("d-model").value.trim() || $("d-kind").value, manual_url: manual,
                              os: $("d-os").value.trim() }) });
     const out = await r.json();
-    if (out.manual?.error) { $("d-status").textContent = "Saved, but the manual couldn't be read: " + out.manual.error; }
+    if (out.manual?.error) { $("d-status").textContent = T("Saved, but the manual couldn't be read: ") + out.manual.error; }
     else { $("add-form").reset(); $("add-form").hidden = true; $("d-status").textContent = ""; }
     loadProfile();
-  } catch (err) { $("d-status").textContent = "Couldn't save: " + err.message; }
+  } catch (err) { $("d-status").textContent = T("Couldn't save: ") + err.message; }
   finally { $("d-save").disabled = false; }
 };
 
 /* ---------------- chat */
-$("examples").innerHTML = EXAMPLES.map(([ico, x]) => `<button type="button" class="example" data-q="${esc(x)}"><span class="e-ico">${ico}</span><span>${esc(x)}</span></button>`).join("");
+function renderExamples() {
+  if (!$("examples")) return;
+  $("examples").innerHTML = EXAMPLES.map(([ico, x]) => `<button type="button" class="example" data-q="${esc(T(x))}"><span class="e-ico">${ico}</span><span>${esc(T(x))}</span></button>`).join("");
+}
+renderExamples();
 $("examples").onclick = (e) => { const b = e.target.closest(".example"); if (b) send({ text: b.dataset.q }); };
 
 function add(html, cls) {
@@ -392,23 +512,23 @@ function showReply(r) {
   if (r.status === "active" && r.step) {
     const n = Math.max(r.steps_planned || r.step, r.step);
     const dots = n <= 14 ? Array.from({ length: n }, (_, i) => `<i class="${i + 1 < r.step ? "done" : i + 1 === r.step ? "now" : ""}"></i>`).join("") : "";
-    trail = `<div class="trail">Step ${r.step}${n > 1 ? " of " + n : ""} ${dots}</div>`;
+    trail = `<div class="trail">${T("Step")} ${r.step}${n > 1 ? " " + T("of") + " " + n : ""} ${dots}</div>`;
   }
   let html = trail + esc(r.message);
-  if (r.family_summary) html += `<span class="family-note">For your family: ${esc(r.family_summary)}</span>`;
+  if (r.family_summary) html += `<span class="family-note">${T("For your family: ")}${esc(r.family_summary)}</span>`;
   if (r.status === "active") {
     html += `<div class="reply-q">💬 ${esc(r.question)}</div>`;
     sessionId = r.session_id;
-    $("text").placeholder = "Tell me what you see… for example: I see lots of little pictures";
+    $("text").placeholder = T("Tell me what you see… for example: I see lots of little pictures");
   } else if (r.status === "needs_device") {
     html += (r.choices && r.choices.length)
       ? `<div class="yn">${r.choices.map((c) => `<button class="choice ${c.id === "other" ? "other" : ""} k-${esc(c.kind)}" data-say="${esc(c.id)}" data-label="${esc(c.label)}"><span class="pic">${c.id === "other" ? "➕" : deviceSvg(c.kind)}</span>${esc(c.label)}</button>`).join("")}</div>`
-      : `<div class="yn"><button class="chip-btn" data-say="I don't know">I don't know</button></div>`;
+      : `<div class="yn"><button class="chip-btn" data-say="${esc(T("I don't know"))}">${esc(T("I don't know"))}</button></div>`;
     sessionId = r.session_id;
-    $("text").placeholder = "For example: Samsung J2";
+    $("text").placeholder = T("For example: Samsung J2");
   } else {
     sessionId = "";  // the next message starts a new problem
-    $("text").placeholder = "Type here… for example: I want to send a message to a friend";
+    $("text").placeholder = T("Type here… for example: I want to send a message to a friend");
   }
   add(html, cls);
   loadProfile();  // the agent may have remembered a new device
@@ -425,12 +545,12 @@ async function send({ text = "", worked = null, label = "" }) {
   $("hero")?.remove();
   clearButtons();
   add(esc(label || text), "her");
-  const working = add(`<span class="dots">Thinking</span>`, "techie working");
+  const working = add(`<span class="dots">${T("Thinking")}</span>`, "techie working");
   working.querySelector(".avatar")?.classList.add("bounce");
   startTurn();
   try {
     const res = await fetch("/chat", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text, user: USER, session_id: sessionId, worked }) });
+      body: JSON.stringify({ text, user: USER, session_id: sessionId, worked, lang: LANG }) });
     if (!res.ok) throw new Error("the server said " + res.status);
     const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
     for (;;) {
@@ -445,14 +565,14 @@ async function send({ text = "", worked = null, label = "" }) {
         if (e.type === "event") {
           laneEvent(e);
           const f = FRIENDLY[`${e.agent}:${e.event}`] || FRIENDLY[`${e.agent}:${e.event}:${e.detail}`];
-          if (f) working.querySelector(".bubble").innerHTML = `<span class="dots">${esc(f)}</span>`;
+          if (f) working.querySelector(".bubble").innerHTML = `<span class="dots">${esc(T(f))}</span>`;
         } else if (e.type === "reply") { working.remove(); showReply(e); }
         else if (e.type === "error") { working.remove(); add(esc(e.message), "techie error"); }
       }
     }
   } catch (err) {
     working.remove();
-    add(esc("I couldn't reach Techie (" + err.message + "). Is the server running?"), "techie error");
+    add(esc(T("I couldn't reach Techie (") + err.message + T("). Is the server running?")), "techie error");
   } finally { busy = false; $("send").disabled = false; endTurn(); $("text").focus(); }
 }
 $("composer").onsubmit = (e) => { e.preventDefault(); const t = $("text").value.trim(); if (t) { $("text").value = ""; send({ text: t }); } };
@@ -496,10 +616,10 @@ function lane(agent) {
   if (!lanes[agent]) {
     const el = document.createElement("div");
     el.className = "lane";
-    el.innerHTML = `<header><span class="dot"></span><b>${esc(agent)}</b><div class="role">${esc(ROLE[agent] || "")}</div></header><div class="evs"></div>`;
+    el.innerHTML = `<header><span class="dot"></span><b>${esc(agent)}</b><div class="role">${esc(T(ROLE[agent] || ""))}</div></header><div class="evs"></div>`;
     $("lanes").appendChild(el);
     lanes[agent] = { el, turn: 0 };
-    $("lane-count").textContent = Object.keys(lanes).length + " helpers";
+    $("lane-count").textContent = Object.keys(lanes).length + " " + T("helpers");
   }
   return lanes[agent];
 }
@@ -518,7 +638,7 @@ function laneEvent(e) {
   const l = lane(e.agent);
   if (l.turn !== turn) {
     l.turn = turn;
-    l.el.querySelector(".evs").insertAdjacentHTML("beforeend", `<div class="hint">turn ${turn}</div>`);
+    l.el.querySelector(".evs").insertAdjacentHTML("beforeend", `<div class="hint">${T("turn")} ${turn}</div>`);
   }
   l.el.classList.add("active");
   if (e.event === "done") l.el.classList.add("finished");
@@ -532,7 +652,59 @@ function laneEvent(e) {
 }
 
 loadProfile();
+applyLang();
 $("text").focus();
+
+/* ---------------- manual viewer: her manuals exactly as stored, laid out to read */
+let manualData = [], manualPick = 0;
+function mdInline(t) {
+  return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/&quot;(.+?)&quot;/g, "<q>$1</q>");
+}
+function renderGuide(g) {
+  const lines = g.markdown.split(/\r?\n/);
+  let html = "", list = null, section = "";
+  const close = () => { if (list) { html += list === "ol" ? "</ol>" : "</ul>"; list = null; } };
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) { close(); continue; }
+    if (line.startsWith("# ")) { close(); html += `<h2>${mdInline(line.slice(2))}</h2>`; }
+    else if (line.startsWith("## ")) { close(); section = line.slice(3).toLowerCase(); html += `<h3>${mdInline(line.slice(3))}</h3>`; }
+    else if (/^\d+\.\s/.test(line)) { if (list !== "ol") { close(); html += `<ol class="steps">`; list = "ol"; } html += `<li><span>${mdInline(line.replace(/^\d+\.\s/, ""))}</span></li>`; }
+    else if (line.startsWith("- ")) { if (list !== "ul") { close(); html += `<ul class="notes">`; list = "ul"; } html += `<li>${mdInline(line.slice(2))}</li>`; }
+    else { close(); html += `<p class="meta">${mdInline(line)}</p>`; }
+  }
+  close();
+  return `<article class="guide"><span class="chip ok">✓ ${T("Checked by family")}</span>${html}<div class="file">${esc(g.name)}</div></article>`;
+}
+function renderManual() {
+  $("mv-devices").innerHTML = manualData.map((m, i) => `<button class="mv-dev k-${esc(m.device.kind)}" data-i="${i}" aria-current="${i === manualPick}">
+    <span class="pic">${deviceSvg(m.device.kind)}</span><span>${esc(T(m.device.name))}<small>${esc(m.device.brand)} ${esc(m.device.model)}</small></span></button>`).join("");
+  const m = manualData[manualPick];
+  if (!m) { $("mv-body").innerHTML = `<p class="mv-empty">${T("No manual for this device yet. Add a manual link with + to see it here.")}</p>`; return; }
+  const d = m.device;
+  let html = `<div class="mv-head k-${esc(d.kind)}"><span class="pic pic-bg k-${esc(d.kind)}">${deviceSvg(d.kind)}</span><div>
+    <h1>${esc(d.brand)} ${esc(d.model)}</h1><div class="chips">${d.os ? `<span class="chip">${esc(d.os)}</span>` : ""}
+    <span class="chip">${T("Shown exactly as stored")}</span></div></div></div>`;
+  if (m.family.length) html += `<h3 class="examples-title" style="text-align:left">${T("Family manual")}</h3>` + m.family.map(renderGuide).join("");
+  if (m.pdf) html += `<h3 class="examples-title" style="text-align:left">${T("PDF manual")} · <a href="${esc(m.pdf.url)}" target="_blank" rel="noopener">${T("Open the original")}</a></h3>`
+    + m.pdf.pages.map((p) => `<div class="pdf-page"><b>${T("Page")} ${p.page}</b><p>${esc(p.text)}</p></div>`).join("");
+  if (!m.family.length && !m.pdf) html += `<p class="mv-empty">${T("No manual for this device yet. Add a manual link with + to see it here.")}</p>`;
+  $("mv-body").innerHTML = html;
+  $("mv-body").parentElement.scrollTop = 0;
+}
+async function openManual() {
+  $("manual-view").hidden = false;
+  $("mv-body").innerHTML = `<p class="meta">${T("Loading…")}</p>`;
+  manualData = await (await fetch(`/users/${encodeURIComponent(USER)}/manuals`)).json();
+  const withManual = manualData.findIndex((m) => m.family.length || m.pdf);
+  manualPick = withManual >= 0 ? withManual : 0;
+  renderManual();
+}
+$("manual-btn").onclick = openManual;
+$("mv-devices").onclick = (e) => { const b = e.target.closest("[data-i]"); if (b) { manualPick = +b.dataset.i; renderManual(); } };
+$("mv-close").onclick = () => { $("manual-view").hidden = true; };
+$("manual-view").onclick = (e) => { if (e.target.id === "manual-view") $("manual-view").hidden = true; };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("manual-view").hidden = true; });
 </script>
 </body>
 </html>

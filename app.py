@@ -13,7 +13,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
-from techie import flow, manuals, memory
+from techie import flow, guides, manuals, memory, translate
 from techie.state import Session
 
 app = FastAPI(title="Techie", description="Patient, one-step-at-a-time tech help that knows when to call family.")
@@ -71,6 +71,7 @@ class Chat(BaseModel):
     user: str = "grandma"
     session_id: str = Field(default="", description="the conversation so far; empty to start a new one")
     worked: bool | None = Field(default=None, description="set when she tapped Yes (true) or No (false)")
+    lang: str = Field(default="en", description="'ru': she reads and writes in Russian")
 
 
 @app.post("/chat")
@@ -87,6 +88,8 @@ async def chat(body: Chat):
 
     async def run() -> None:
         try:
+            if body.lang == "ru":
+                body.text = await translate.to_english(body.text)
             if body.session_id and body.worked is not None:
                 s = await flow.answer(body.session_id, body.worked, body.text, on_event)
             elif body.session_id:
@@ -96,7 +99,10 @@ async def chat(body: Chat):
             if s is None:
                 queue.put_nowait({"type": "error", "message": "That conversation was not found. Please ask again."})
             else:
-                queue.put_nowait({"type": "reply", **s.public()})
+                reply = s.public()
+                if body.lang == "ru":
+                    reply = await translate.reply_to_russian(reply)
+                queue.put_nowait({"type": "reply", **reply})
         except Exception as e:  # show it on the page instead of hanging
             queue.put_nowait({"type": "error", "message": f"Something went wrong: {e}"})
 
@@ -148,6 +154,19 @@ def profile(user: str):
     for d in p["devices"]:
         d["has_manual"] = manuals.has_manual(d["id"])
     return p
+
+
+@app.get("/users/{user}/manuals")
+def all_manuals(user: str):
+    """Every manual Techie has for her devices, exactly as stored: the family's checked guides
+    (markdown) and any PDF manual, page by page."""
+    out = []
+    for d in memory.profile(user)["devices"]:
+        family = [{"name": g["name"], "markdown": g["text"]} for g in guides.checked_guides(d["id"])]
+        pdf = manuals.pages(d["id"])
+        out.append({"device": {k: d.get(k, "") for k in ("id", "name", "kind", "brand", "model", "os")},
+                    "family": family, "pdf": pdf})
+    return out
 
 
 @app.post("/users/{user}/devices")

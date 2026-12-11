@@ -97,3 +97,15 @@ async def search(device_id: str, query: str, k: int = 4) -> list[dict]:
     [qv] = await _embed([query])
     scored = sorted(manual["chunks"], key=lambda c: _cosine(qv, c["vec"]), reverse=True)[:k]
     return [{"page": c["page"], "score": round(_cosine(qv, c["vec"]), 3), "text": c["text"]} for c in scored]
+
+
+def pages(device_id: str) -> dict | None:
+    """The stored manual put back together page by page (the chunk overlaps removed), for reading."""
+    manual = store.read_json(_key(device_id), None)
+    if not manual:
+        return None
+    by_page: dict[int, str] = {}
+    for c in manual["chunks"]:
+        text = c["text"]
+        by_page[c["page"]] = by_page[c["page"]] + text[OVERLAP:] if c["page"] in by_page else text
+    return {"url": manual.get("url", ""), "pages": [{"page": k, "text": v} for k, v in sorted(by_page.items())]}
