@@ -270,6 +270,7 @@
   .pdf-page b { display: inline-block; font-size: 13px; color: var(--plum); background: #efe8ff; border-radius: 999px; padding: 2px 10px; margin-bottom: 8px; }
   .pdf-page p { white-space: pre-wrap; margin: 0; font-size: 15px; line-height: 1.5; color: #3a3f52; }
   .mv-empty { color: var(--soft); background: #fff; border: 2px dashed #ecd9b6; border-radius: 18px; padding: 18px; }
+  .mtext.translating { opacity: .45; transition: opacity .2s; }
 </style>
 </head>
 <body>
@@ -385,6 +386,8 @@ const RU = {
   "Shown exactly as stored": "Показано так, как хранится", "Found online and saved": "Найдено в интернете и сохранено", "Loading…": "Загрузка…", "Open the original": "Открыть оригинал",
   "your phone": "Телефон", "my TV": "мой телевизор",
 };
+let phKey = "Type here… for example: I want to send a message to a friend";
+function setPh(k) { phKey = k; $("text").placeholder = T(k); }
 let LANG = localStorage.getItem("techieLang") === "ru" ? "ru" : "en";
 const T = (s) => (LANG === "ru" && RU[s] !== undefined ? RU[s] : s);
 function applyLang() {
@@ -394,12 +397,12 @@ function applyLang() {
   document.querySelectorAll("[data-tp]").forEach((el) => { el.dataset.en ??= el.placeholder; el.placeholder = T(el.dataset.en); });
   document.querySelectorAll("[data-tt]").forEach((el) => { el.dataset.en ??= el.title; el.title = el.ariaLabel = T(el.dataset.en); });
   document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === LANG));
-  if (!sessionId) $("text").placeholder = T("Type here… for example: I want to send a message to a friend");
+  $("text").placeholder = T(phKey);
   if (typeof renderExamples === "function") renderExamples();
   if (typeof loadProfile === "function") loadProfile();
 }
 document.querySelectorAll(".lang button").forEach((b) => b.onclick = () => {
-  LANG = b.dataset.lang; localStorage.setItem("techieLang", LANG); applyLang();
+  LANG = b.dataset.lang; localStorage.setItem("techieLang", LANG); applyLang(); translateChat();
 });
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -512,23 +515,23 @@ function showReply(r) {
   if (r.status === "active" && r.step) {
     const n = Math.max(r.steps_planned || r.step, r.step);
     const dots = n <= 14 ? Array.from({ length: n }, (_, i) => `<i class="${i + 1 < r.step ? "done" : i + 1 === r.step ? "now" : ""}"></i>`).join("") : "";
-    trail = `<div class="trail">${T("Step")} ${r.step}${n > 1 ? " " + T("of") + " " + n : ""} ${dots}</div>`;
+    trail = `<div class="trail"><span class="tstep" data-step="${r.step}" data-n="${n}">${T("Step")} ${r.step}${n > 1 ? " " + T("of") + " " + n : ""}</span> ${dots}</div>`;
   }
-  let html = trail + esc(r.message);
-  if (r.family_summary) html += `<span class="family-note">${T("For your family: ")}${esc(r.family_summary)}</span>`;
+  let html = trail + `<span class="mtext" data-${LANG}="${esc(r.message)}">${esc(r.message)}</span>`;
+  if (r.family_summary) html += `<span class="family-note"><span class="tlabel" data-key="For your family: ">${T("For your family: ")}</span><span class="mtext" data-${LANG}="${esc(r.family_summary)}">${esc(r.family_summary)}</span></span>`;
   if (r.status === "active") {
-    html += `<div class="reply-q">💬 ${esc(r.question)}</div>`;
+    html += `<div class="reply-q">💬 <span class="mtext" data-${LANG}="${esc(r.question)}">${esc(r.question)}</span></div>`;
     sessionId = r.session_id;
-    $("text").placeholder = T("Tell me what you see… for example: I see lots of little pictures");
+    setPh("Tell me what you see… for example: I see lots of little pictures");
   } else if (r.status === "needs_device") {
     html += (r.choices && r.choices.length)
-      ? `<div class="yn">${r.choices.map((c) => `<button class="choice ${c.id === "other" ? "other" : ""} k-${esc(c.kind)}" data-say="${esc(c.id)}" data-label="${esc(c.label)}"><span class="pic">${c.id === "other" ? "➕" : deviceSvg(c.kind)}</span>${esc(c.label)}</button>`).join("")}</div>`
-      : `<div class="yn"><button class="chip-btn" data-say="${esc(T("I don't know"))}">${esc(T("I don't know"))}</button></div>`;
+      ? `<div class="yn">${r.choices.map((c) => `<button class="choice ${c.id === "other" ? "other" : ""} k-${esc(c.kind)}" data-say="${esc(c.id)}" data-label="${esc(c.label)}"><span class="pic">${c.id === "other" ? "➕" : deviceSvg(c.kind)}</span><span class="mtext" data-${LANG}="${esc(c.label)}">${esc(c.label)}</span></button>`).join("")}</div>`
+      : `<div class="yn"><button class="chip-btn" data-say="${esc(T("I don't know"))}"><span class="tlabel" data-key="I don't know">${esc(T("I don't know"))}</span></button></div>`;
     sessionId = r.session_id;
-    $("text").placeholder = T("For example: Samsung J2");
+    setPh("For example: Samsung J2");
   } else {
     sessionId = "";  // the next message starts a new problem
-    $("text").placeholder = T("Type here… for example: I want to send a message to a friend");
+    setPh("Type here… for example: I want to send a message to a friend");
   }
   add(html, cls);
   loadProfile();  // the agent may have remembered a new device
@@ -544,7 +547,7 @@ async function send({ text = "", worked = null, label = "" }) {
   busy = true; $("send").disabled = true;
   $("hero")?.remove();
   clearButtons();
-  add(esc(label || text), "her");
+  add(`<span class="mtext" data-${LANG}="${esc(label || text)}">${esc(label || text)}</span>`, "her");
   const working = add(`<span class="dots">${T("Thinking")}</span>`, "techie working");
   working.querySelector(".avatar")?.classList.add("bounce");
   startTurn();
@@ -654,6 +657,30 @@ function laneEvent(e) {
 loadProfile();
 applyLang();
 $("text").focus();
+
+/* ---------------- the language switch also translates the conversation already on screen */
+async function translateChat() {
+  const lang = LANG;
+  document.querySelectorAll(".tstep").forEach((el) => {
+    const n = +el.dataset.n;
+    el.textContent = `${T("Step")} ${el.dataset.step}${n > 1 ? " " + T("of") + " " + n : ""}`;
+  });
+  document.querySelectorAll(".tlabel").forEach((el) => { el.textContent = T(el.dataset.key); });
+  const els = [...document.querySelectorAll(".mtext")];
+  const missing = els.filter((el) => el.dataset[lang] === undefined);
+  if (missing.length) {
+    missing.forEach((el) => el.classList.add("translating"));
+    try {
+      const res = await fetch("/translate", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ texts: missing.map((el) => el.textContent), to: lang }) });
+      const { texts } = await res.json();
+      missing.forEach((el, i) => { el.dataset[lang] = texts[i] ?? el.textContent; });
+    } catch { missing.forEach((el) => { el.dataset[lang] = el.textContent; }); }
+    missing.forEach((el) => el.classList.remove("translating"));
+  }
+  if (LANG !== lang) return;  // switched again while waiting
+  els.forEach((el) => { if (el.dataset[lang] !== undefined) el.textContent = el.dataset[lang]; });
+}
 
 /* ---------------- manual viewer: her manuals exactly as stored, laid out to read */
 let manualData = [], manualPick = 0;

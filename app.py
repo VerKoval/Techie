@@ -74,6 +74,17 @@ class Chat(BaseModel):
     lang: str = Field(default="en", description="'ru': she reads and writes in Russian")
 
 
+class Translate(BaseModel):
+    texts: list[str]
+    to: str = "ru"
+
+
+@app.post("/translate")
+async def translate_texts(body: Translate):
+    """The language switch: translate the conversation already on the page."""
+    return {"texts": await translate.many(body.texts[:200], "ru" if body.to == "ru" else "en")}
+
+
 @app.post("/chat")
 async def chat(body: Chat):
     """The page's one endpoint. Streams one JSON object per line: each agent event as it happens

@@ -60,3 +60,23 @@ async def reply_to_russian(reply: dict) -> dict:
         reply[k] = t
     reply["choices"] = [{**c, "label": t} for c, t in zip(choices, done[len(keys):])]
     return reply
+
+
+async def many(texts: list[str], to: str) -> list[str]:
+    """For the page's language switch: translate what is already in the chat."""
+    if to == "ru":
+        return await to_russian(texts)
+    items = [t or "" for t in texts]
+    if not any(CYRILLIC.search(t) for t in items):
+        return items
+    prompt = ("Translate each string in this JSON list into plain, simple English. Keep words in quotes that "
+              "appear on a phone screen exactly as written. Keep line breaks. Reply with a JSON list of the same "
+              "length and nothing else.\n\n" + json.dumps(items, ensure_ascii=False))
+    try:
+        out = re.sub(r"^```(?:json)?\s*|\s*```$", "", await _ask(prompt))
+        result = json.loads(out)
+        if isinstance(result, list) and len(result) == len(items):
+            return [str(r) if t else "" for r, t in zip(result, items)]
+    except Exception:
+        pass
+    return items
