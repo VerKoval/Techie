@@ -510,6 +510,7 @@ function add(html, cls) {
 function clearButtons() { document.querySelectorAll(".yn").forEach((b) => b.remove()); }
 
 function showReply(r) {
+  const L = r._lang || LANG;  // the language the reply was written in
   const cls = "techie" + (r.status === "escalated" ? " escalated" : (r.status === "active" || r.status === "needs_device") ? "" : " done");
   let trail = "";
   if (r.status === "active" && r.step) {
@@ -517,15 +518,15 @@ function showReply(r) {
     const dots = n <= 14 ? Array.from({ length: n }, (_, i) => `<i class="${i + 1 < r.step ? "done" : i + 1 === r.step ? "now" : ""}"></i>`).join("") : "";
     trail = `<div class="trail"><span class="tstep" data-step="${r.step}" data-n="${n}">${T("Step")} ${r.step}${n > 1 ? " " + T("of") + " " + n : ""}</span> ${dots}</div>`;
   }
-  let html = trail + `<span class="mtext" data-${LANG}="${esc(r.message)}">${esc(r.message)}</span>`;
-  if (r.family_summary) html += `<span class="family-note"><span class="tlabel" data-key="For your family: ">${T("For your family: ")}</span><span class="mtext" data-${LANG}="${esc(r.family_summary)}">${esc(r.family_summary)}</span></span>`;
+  let html = trail + `<span class="mtext" data-${L}="${esc(r.message)}">${esc(r.message)}</span>`;
+  if (r.family_summary) html += `<span class="family-note"><span class="tlabel" data-key="For your family: ">${T("For your family: ")}</span><span class="mtext" data-${L}="${esc(r.family_summary)}">${esc(r.family_summary)}</span></span>`;
   if (r.status === "active") {
-    html += `<div class="reply-q">💬 <span class="mtext" data-${LANG}="${esc(r.question)}">${esc(r.question)}</span></div>`;
+    html += `<div class="reply-q">💬 <span class="mtext" data-${L}="${esc(r.question)}">${esc(r.question)}</span></div>`;
     sessionId = r.session_id;
     setPh("Tell me what you see… for example: I see lots of little pictures");
   } else if (r.status === "needs_device") {
     html += (r.choices && r.choices.length)
-      ? `<div class="yn">${r.choices.map((c) => `<button class="choice ${c.id === "other" ? "other" : ""} k-${esc(c.kind)}" data-say="${esc(c.id)}" data-label="${esc(c.label)}"><span class="pic">${c.id === "other" ? "➕" : deviceSvg(c.kind)}</span><span class="mtext" data-${LANG}="${esc(c.label)}">${esc(c.label)}</span></button>`).join("")}</div>`
+      ? `<div class="yn">${r.choices.map((c) => `<button class="choice ${c.id === "other" ? "other" : ""} k-${esc(c.kind)}" data-say="${esc(c.id)}" data-label="${esc(c.label)}"><span class="pic">${c.id === "other" ? "➕" : deviceSvg(c.kind)}</span><span class="mtext" data-${L}="${esc(c.label)}">${esc(c.label)}</span></button>`).join("")}</div>`
       : `<div class="yn"><button class="chip-btn" data-say="${esc(T("I don't know"))}"><span class="tlabel" data-key="I don't know">${esc(T("I don't know"))}</span></button></div>`;
     sessionId = r.session_id;
     setPh("For example: Samsung J2");
@@ -551,9 +552,10 @@ async function send({ text = "", worked = null, label = "" }) {
   const working = add(`<span class="dots">${T("Thinking")}</span>`, "techie working");
   working.querySelector(".avatar")?.classList.add("bounce");
   startTurn();
+  const reqLang = LANG;
   try {
     const res = await fetch("/chat", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text, user: USER, session_id: sessionId, worked, lang: LANG }) });
+      body: JSON.stringify({ text, user: USER, session_id: sessionId, worked, lang: reqLang }) });
     if (!res.ok) throw new Error("the server said " + res.status);
     const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
     for (;;) {
@@ -569,7 +571,7 @@ async function send({ text = "", worked = null, label = "" }) {
           laneEvent(e);
           const f = FRIENDLY[`${e.agent}:${e.event}`] || FRIENDLY[`${e.agent}:${e.event}:${e.detail}`];
           if (f) working.querySelector(".bubble").innerHTML = `<span class="dots">${esc(T(f))}</span>`;
-        } else if (e.type === "reply") { working.remove(); showReply(e); }
+        } else if (e.type === "reply") { working.remove(); showReply({ ...e, _lang: reqLang }); if (LANG !== reqLang) translateChat(); }
         else if (e.type === "error") { working.remove(); add(esc(e.message), "techie error"); }
       }
     }
