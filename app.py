@@ -164,8 +164,11 @@ def all_manuals(user: str):
     for d in memory.profile(user)["devices"]:
         family = [{"name": g["name"], "markdown": g["text"]} for g in guides.checked_guides(d["id"])]
         pdf = manuals.pages(d["id"])
+        # Instructions the Web agent found online and saved for this device.
+        web = [{"name": g["name"], "markdown": guides.read_guide(g["name"]) or ""}
+               for g in guides.list_guides(d["id"]) if not g["name"].startswith(guides.GENERAL + "/")]
         out.append({"device": {k: d.get(k, "") for k in ("id", "name", "kind", "brand", "model", "os")},
-                    "family": family, "pdf": pdf})
+                    "family": family, "web": [w for w in web if w["markdown"]], "pdf": pdf})
     return out
 
 

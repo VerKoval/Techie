@@ -70,6 +70,15 @@ async def _screen(ctx: "Ctx", profile: dict, text: str) -> bool:
         s.log("Guardrail", "screen", {"said": text, "next": note})
         s.cursor += 1 + skip
 
+    asking = guardrails.WHERE.search(text) or re.search(r"\bwhich\b|\?\s*$", text, re.I)
+    tip = phone_basics.explain(cur, device) if asking else ""
+    if tip:
+        # "Which button?": answer it and repeat the step. Don't count it as done.
+        said = s.attempts[-1].said if s.attempts else cur
+        s.message = f"{tip}\n\n{said}"
+        s.log("Guardrail", "explain", {"said": text, "tip": tip})
+        return True
+
     if cur == phone_basics.SCREEN_CHECK:
         if OFF.search(text) and not ON.search(text):
             done("turn it on", [wake, unlock])
@@ -95,12 +104,12 @@ async def _screen(ctx: "Ctx", profile: dict, text: str) -> bool:
         # screen, not her photos): carry on with the plan.
         s.screen = "the screen with all the little pictures"
         done("on the home screen")
-    elif phone_basics.is_wake(cur) or cur == phone_basics.HOLD:
+    elif phone_basics.is_wake(cur) or phone_basics.is_hold(cur):
         if OFF.search(text) and not (ON.search(text) or LOCKED.search(text)):
-            if cur == phone_basics.HOLD:
+            if phone_basics.is_hold(cur):
                 _escalate(s, profile, "her phone would not turn on, even holding the button (it may need charging)")
                 return True
-            done("hold the button", [phone_basics.HOLD])
+            done("hold the button", [phone_basics.hold_step(device)])
         elif ON.search(text) and phone_basics.is_unlock(nxt):
             done("already open", skip=1)
         else:

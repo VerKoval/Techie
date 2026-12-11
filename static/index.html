@@ -382,7 +382,7 @@ const RU = {
   "📖 Manuals": "📖 Инструкции", "Her manuals": "Её инструкции", "Checked by family": "Проверено семьёй",
   "Family manual": "Семейная инструкция", "PDF manual": "Инструкция PDF", "Page": "Страница",
   "No manual for this device yet. Add a manual link with + to see it here.": "Для этого устройства пока нет инструкции. Добавьте ссылку на инструкцию через +, и она появится здесь.",
-  "Shown exactly as stored": "Показано так, как хранится", "Loading…": "Загрузка…", "Open the original": "Открыть оригинал",
+  "Shown exactly as stored": "Показано так, как хранится", "Found online and saved": "Найдено в интернете и сохранено", "Loading…": "Загрузка…", "Open the original": "Открыть оригинал",
   "your phone": "Телефон", "my TV": "мой телевизор",
 };
 let LANG = localStorage.getItem("techieLang") === "ru" ? "ru" : "en";
@@ -660,7 +660,7 @@ let manualData = [], manualPick = 0;
 function mdInline(t) {
   return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/&quot;(.+?)&quot;/g, "<q>$1</q>");
 }
-function renderGuide(g) {
+function renderGuide(g, web = false) {
   const lines = g.markdown.split(/\r?\n/);
   let html = "", list = null, section = "";
   const close = () => { if (list) { html += list === "ol" ? "</ol>" : "</ul>"; list = null; } };
@@ -674,7 +674,7 @@ function renderGuide(g) {
     else { close(); html += `<p class="meta">${mdInline(line)}</p>`; }
   }
   close();
-  return `<article class="guide"><span class="chip ok">✓ ${T("Checked by family")}</span>${html}<div class="file">${esc(g.name)}</div></article>`;
+  return `<article class="guide">${web ? `<span class="chip">🌐 ${T("Found online and saved")}</span>` : `<span class="chip ok">✓ ${T("Checked by family")}</span>`}${html}<div class="file">${esc(g.name)}</div></article>`;
 }
 function renderManual() {
   $("mv-devices").innerHTML = manualData.map((m, i) => `<button class="mv-dev k-${esc(m.device.kind)}" data-i="${i}" aria-current="${i === manualPick}">
@@ -686,9 +686,10 @@ function renderManual() {
     <h1>${esc(d.brand)} ${esc(d.model)}</h1><div class="chips">${d.os ? `<span class="chip">${esc(d.os)}</span>` : ""}
     <span class="chip">${T("Shown exactly as stored")}</span></div></div></div>`;
   if (m.family.length) html += `<h3 class="examples-title" style="text-align:left">${T("Family manual")}</h3>` + m.family.map(renderGuide).join("");
+  if ((m.web || []).length) html += `<h3 class="examples-title" style="text-align:left">${T("Found online and saved")}</h3>` + m.web.map((g) => renderGuide(g, true)).join("");
   if (m.pdf) html += `<h3 class="examples-title" style="text-align:left">${T("PDF manual")} · <a href="${esc(m.pdf.url)}" target="_blank" rel="noopener">${T("Open the original")}</a></h3>`
     + m.pdf.pages.map((p) => `<div class="pdf-page"><b>${T("Page")} ${p.page}</b><p>${esc(p.text)}</p></div>`).join("");
-  if (!m.family.length && !m.pdf) html += `<p class="mv-empty">${T("No manual for this device yet. Add a manual link with + to see it here.")}</p>`;
+  if (!m.family.length && !(m.web || []).length && !m.pdf) html += `<p class="mv-empty">${T("No manual for this device yet. Add a manual link with + to see it here.")}</p>`;
   $("mv-body").innerHTML = html;
   $("mv-body").parentElement.scrollTop = 0;
 }
@@ -696,7 +697,7 @@ async function openManual() {
   $("manual-view").hidden = false;
   $("mv-body").innerHTML = `<p class="meta">${T("Loading…")}</p>`;
   manualData = await (await fetch(`/users/${encodeURIComponent(USER)}/manuals`)).json();
-  const withManual = manualData.findIndex((m) => m.family.length || m.pdf);
+  const withManual = manualData.findIndex((m) => m.family.length || (m.web || []).length || m.pdf);
   manualPick = withManual >= 0 ? withManual : 0;
   renderManual();
 }

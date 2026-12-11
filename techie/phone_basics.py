@@ -74,11 +74,46 @@ def guide_text(device: dict) -> str:
 
 SCREEN_CHECK = "First, look at your phone. Is the screen on, or is it dark?"
 HOLD = "Press and hold the button on the right side of your phone until the screen lights up"
+# Newer Samsungs have two buttons on the right: the long volume button on top and the short side
+# button below it. The steps name the short one.
+WAKE_SAMSUNG = "Press the short button on the right side, just below the long volume button, once so the screen lights up"
+HOLD_SAMSUNG = "Press and hold the short button on the right side, just below the long volume button, until the screen lights up"
 CODE = "Type the code you use to open your phone"
 
 
+def _two_right_buttons(device: dict) -> bool:
+    return _newer_samsung(device)
+
+
 def wake_step(device: dict) -> str:
+    if _two_right_buttons(device):
+        return WAKE_SAMSUNG
     return "Press the button on the right side of your phone once, so the screen lights up"
+
+
+def hold_step(device: dict) -> str:
+    return HOLD_SAMSUNG if _two_right_buttons(device) else HOLD
+
+
+def explain(step: str, device: dict) -> str:
+    """Her answer to "which button?" / "where?" on one of the getting-started steps."""
+    if is_wake(step) or is_hold(step):
+        if _two_right_buttons(device):
+            return ("There are two buttons on the right side of your phone. The long one on top is the volume. "
+                    "Use the short one just below it.")
+        if _is_iphone(device):
+            return "It's the only button on the right side of your phone. The volume buttons are on the left."
+        return "It's the button on the right side of your phone, about halfway down."
+    if is_home(step):
+        if _is_iphone(device):
+            return "Put your finger right at the bottom edge of the screen and slide it up."
+        return ("Look at the very bottom of the screen, in the middle. There is a small circle or a short line there. "
+                "Press it once.")
+    if is_unlock(step):
+        return "Put your finger in the middle of the screen and slide it up toward the top."
+    if step == CODE:
+        return "It's the numbers or pattern you use every time you open your phone."
+    return ""
 
 
 def unlock_step(device: dict) -> str:
@@ -114,7 +149,7 @@ def ringtone_steps(device: dict) -> list[str]:
             'Find the bar with the word "Ringtone" and slide it all the way up']
 
 
-_FIXED = (SCREEN_CHECK, HOLD, CODE,
+_FIXED = (SCREEN_CHECK, HOLD, CODE, WAKE_SAMSUNG, HOLD_SAMSUNG,
           "Press the button on the right side of your phone once, so the screen lights up",
           "Press the round button below the screen to open your phone",
           "Slide your finger up from the very bottom edge of the screen to open your phone",
@@ -145,7 +180,11 @@ def is_home(step: str) -> bool:
 
 
 def is_wake(step: str) -> bool:
-    return (step or "").startswith("Press the button on the right side of your phone once")
+    return (step or "").startswith("Press the button on the right side of your phone once") or step == WAKE_SAMSUNG
+
+
+def is_hold(step: str) -> bool:
+    return step in (HOLD, HOLD_SAMSUNG)
 
 
 def is_unlock(step: str) -> bool:
@@ -154,4 +193,4 @@ def is_unlock(step: str) -> bool:
 
 def is_screen_step(step: str) -> bool:
     """The steps that get her phone on and open, before the real task."""
-    return step in (SCREEN_CHECK, HOLD, CODE) or is_wake(step) or is_unlock(step)
+    return step in (SCREEN_CHECK, CODE) or is_hold(step) or is_wake(step) or is_unlock(step)

@@ -6,7 +6,7 @@ Checked by: family, by hand on the phone. Use these steps as written, in this or
 ## Steps
 
 1. First check the screen: is it on, or is it dark? Ask her what she sees.
-2. If the screen is dark, press the button on the right side of the phone once so the screen lights up.
+2. If the screen is dark, press the short button on the right side (just below the long volume button) once so the screen lights up.
 3. Unlock the phone: slide a finger up from the middle of the screen. If it asks for a code, she types the code she uses to open her phone.
 4. Press the top half of the long volume button on the right side of the phone once.
 5. A volume bar pops up. Right away, touch the three little dots on it to see more volume bars.

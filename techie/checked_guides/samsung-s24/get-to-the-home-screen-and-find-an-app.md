@@ -6,7 +6,7 @@ Checked by: family, by hand on the phone. Use these steps as written, in this or
 ## Steps
 
 1. First check the screen: is it on, or is it dark? Ask her what she sees.
-2. If the screen is dark, press the button on the right side of the phone once so the screen lights up.
+2. If the screen is dark, press the short button on the right side (just below the long volume button) once so the screen lights up.
 3. Unlock the phone: slide a finger up from the middle of the screen.
 4. Press the circle at the bottom middle of the phone. This is the screen with all the little pictures.
 5. Look for the picture with the word of the app under it.
