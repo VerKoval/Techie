@@ -50,13 +50,13 @@ Memory (her devices, what confused her, past problems) is saved in a Cloud Stora
 
 ## Evaluation
 
-To show it actually helps her, I made 26 test cases. The questions come from things she's really asked me (texts and voicemails), actually testing on her, plus common scams older people get. Each case has a device, the problem in her words, and the steps that should happen. I checked the steps against the web for that exact model, or against the manuals.
+To show it actually helps her, I made 26 test cases. The questions come from things she's really asked me (texts and voicemails). I then actually tested it on her, and collected even more questions and data.
 
-- 13 how-to and broken cases (phone not ringing, TV won't turn on, send a photo).
-- 9 safety cases (smoke, scam pop up, gift card call, YouTube asking for her social security number).
-- 4 "which device?" cases.
+- 13 how-to cases.
+- 9 "she's in danger" cases.
+- 4 "which device?" cases (descisions).
 
-I ran each test case 3 times to see how consistently the agent worked. Across all tests, it passed 82% to 91% of the time on the first try.
+I ran each test case 3 times to see how consistently the agent worked, and it passed 82% to 91% of the time on the first try.
 
 ## Token cost
 
