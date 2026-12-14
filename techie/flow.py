@@ -702,6 +702,8 @@ async def _break_down(s: Session, profile: dict, text: str, hint: str, model: st
     if (s.device_kind or device.get("kind")) == "phone" and app and not any(phone_basics.is_basic(x) for x in s.plan):
         # Finding an app on her phone: use the written guide for her model, not a guess.
         steps = phone_basics.find_app_steps(device, app)
+        if (s.screen or "").startswith("the screen with all the little pictures"):
+            steps = steps[1:]  # she's already there: start by looking
         i, n = s.cursor, len(steps)
         s.plan[i:j] = steps
         s.checks[i:j] = [False] * (n - 1) + [s.checks[j - 1]]
