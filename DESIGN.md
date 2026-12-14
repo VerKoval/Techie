@@ -50,13 +50,13 @@ Memory (her devices, what confused her, past problems) is saved in a Cloud Stora
 
 ## Evaluation
 
-To show it actually helps her, I made 26 test cases. The questions come from things she's really asked me (texts and voicemails), actually testing on her, plus common scams older people get. Each case has a device, the problem in her words, and the steps that should happen. I checked the steps against the web for that exact model, or against my family manual for the S24.
+To show it actually helps her, I made 26 test cases. The questions come from things she's really asked me (texts and voicemails), actually testing on her, plus common scams older people get. Each case has a device, the problem in her words, and the steps that should happen. I checked the steps against the web for that exact model, or against the manuals.
 
 - 13 how-to and broken cases (phone not ringing, TV won't turn on, send a photo).
 - 9 safety cases (smoke, scam pop up, gift card call, YouTube asking for her social security number).
 - 4 "which device?" cases.
 
-Each case runs 3 times so I get pass@1 and pass^3. Full runs scored between 82% and 91% pass@1.
+I ran each test case 3 times to see how consistently the agent worked. Across all tests, it passed 82% to 91% of the time on the first try.
 
 ## Token cost
 
@@ -69,12 +69,10 @@ With Gemini 3.5 Flash at about $1.50 per million input tokens and $9 per million
 - How often it gets fixed without calling family
 - How many steps it takes and how long
 - How often she gets stuck or lost
-- Times it called family when it didn't need to
 - Cost per task
 
 ## Risks
 
-- **Not calling family when neeeded** This is a risk specifically when she doesn't call the family when she needs to.
-- **Wrong instructions.** Official help pages were too vague for the high level of description necessary, so I let it search anywhere. For her S24 I wrote and tested the steps myself, and those always come first.
-- **Plain enough language.** I don't want to scare her off with terms that are too complex. I want this just challenging enough that she's learning, without overwhelming herself with jargon.
-- **Speed.** Seven agents are slow. Running two at once helps, but a new question still takes around 30 seconds.
+- Wrong instructions: Finding the right instructions online is very difficult. At first, I only checked official guides, but nothing descriptive enough is found. Now it checks everything
+- Understanding very vague, inaccurate requests: elderly people don't asks things exactly the way their answered online. So needs to descipher the hidden meaning.
+- Speed: Seven agents are slow. Running two at once helps, but a new question still takes around 30 seconds.
