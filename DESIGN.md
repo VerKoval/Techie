@@ -2,82 +2,79 @@
 
 ## User Story
 
-The inspiration for this application is my own grandma. She is introduced with new technology all the time: her smartphone, tv, router, etc. I get various phone calls from basic questions like how to send a message to more complicated issues, like her phone once getting a virus
+As an older person who isn't comfortable with technology, I don't want to constantly depend on others for the most simple tasks. But I also don't want to click the wrong thing, and have something quick to ask if I'm confused. 
+
+The inspiration for this application is my own grandma. She is introduced with new technology all the time: her smartphone, tv, router, etc. I get various phone calls from basic questions like how to send a message to more complicated issues, like her phone once getting a virus.
 
 The goal of this tool is to give people like her the independence they deserve to solve small issues on their own. However this agent will limit its help by flagging when there is a more complex issue at hand which requires someone else to intervene.
 
 ## Design 
 
-Techie will start as an application in which a person can ask technology related questions, and have an interactive session where it guides the user, with simple instructions, on how to resolve their issue, until either it's fixed or someone else comes to help
+Techie will start as an application in which a person can ask technology related questions, and have an interactive session where it guides the user struggling with technology step-by-step on how to resolve their issue. At a certain point or with certain triggers, it does stop and say to consult someone.
 
-**The agents**
+**Agents**
 
-| Agent | Job | Reads | Writes |
+| Agent | What it does | Reads | Writes |
 |---|---|---|---|
-| Orchestrator (router) | Works out which device she means and whether it is a "broken" or "how do I" question, then calls the other agents | Device memory, session state | Session state |
-| Manual agent (RAG) | Searches the manuals for her exact device models | Manual vector store | Nothing |
-| Web research agent | Finds instructions online when the manual doesn't cover it, then documents them as part of the saved guide | Web search (official support sites), guide library | Guide library |
-| Simplifier agent | Turns the technical instructions into one plain step at a time | Instructions from the manual and web agents, notes on what confuses her | Next step |
-| Critic agent | Checks each simplified step: one action, no jargon, under 25 words, names a physical button, nothing unsafe | The step | Pass, or a rewrite request |
-| Listener agent | Reads what the user sees and predicts what is on the screen | Her message, the step, what she should see | Next move |
+| Orchestrator | 	Works out what device she means and what's wrong | Her devices and history | The plan, new devices |
+| Manual agent | Looks up her device's manual based on the device and possibly OS id clarified| Manuals (PDFs and guides) | Nothing |
+| Web agent | Checks guides it saved before. If none fit, searches the web and saves what it finds | Saved guides, web search | New guides |
+| Simplifier | Rewrites instructions in simpler words | The step, notes on what confuses her | Her message |
+| Critic | Checks the sentence: one action, no jargon, matches the step | The sentence | Pass or redo |
+| Listener | Figures out her current status based on repliees | Her reply | Next move |
+| Breakdown | When she's stuck, breaks down the steps furhter | The step, her reply | Smaller steps |
 
-## Setup
-
-It first requires that the user's devices are disclosed, so that instructions are catered to the user's specific needs. Techie saves them to a device profile and downloads the manual for each one. Manuals are divided into chunks, embedded, and stored with a tag
-
-**Each conversation:**
-
-1. Orchestrater loads the device memory and routes the device and a question type. Works out which device the user means (ex. tv means -> Specific Samsung TV).
-2. It calls the manual agent and the research agent at the same time (agent-as-tool calls).
-3. The web agent first checks the device manual library, a folder of tagged manuals it wrote earlier. If a instructions exist, it reuses them, otherwise, it searches official support pages, writes a step-by-step guide, and saves it so it's faster next time.
-4. Orchestrator merges the results, preferring the manual for her exact model.
-5. The simplifier writes next single basic step. The critic checks it and sends back failures (generator/critic).
-6. She presses yes or no. State records which step was tried and the result.
-7. A guardrail in code decides either that the issue is resolved, next step, or escalate. Once the agents run out of basic steps (for example power button, plug, remote batteries, button on the TV itself), or a step would be unsafe (giving personal information to an app, opening the device), Techie stops and says "Ok time to call someone." 
-
+Some steps are hardcoded and do not involve AI-intervention: asking "which phone?", checking the screen first, finding an app, stopping for scams, personal info or danger, and deciding when to call family.
 
 ```
-             [Her question]
-                    |
-     [Orchestrator + device memory]
-          /                    \
- [Manual agent]          [Research agent]
-  (RAG, her model)        (guide library -> web -> save guide)
-          \                    /
-           [Merged instructions]
-                    |
-          [Simplifier agent] <---+
-                    |            | rewrite
-           [Critic agent] -------+
-                    | pass
-       [Show step + "what do you see?"]
-                    |
-       [Listener: which screen is she on?]
-                    |
-              [Guardrail] --> done | next step | new plan | detour | ESCALATE
+        [Her question]
+              |
+     [Guardrails + which device?]
+              |
+        [Orchestrator]
+         /          \
+ [Manual agent]  [Web agent]
+         \          /
+           [Plan]
+              |
+   [Simplifier] <-> [Critic]
+              |
+   [Step + "what do you see?"]
+              |
+   [Listener] --stuck--> [Breakdown]
+              |
+   next step | fixed | call family
 ```
+
+Memory (her devices, what confused her, past problems) is saved in a Cloud Storage bucket so it's there next time.
 
 ## Evaluation
 
-I wrote 25 test scenarios based on her real questions I've collected from messages and voicemails and memories, plus failure paths. Each has an expected outcome: fixed at step N, or escalate at step N.
+To show it actually helps her, I made 26 test cases. The questions come from things she's really asked me (texts and voicemails), actually testing on her, plus common scams older people get. Each case has a device, the problem in her words, and the steps that should happen. I checked the steps against the web for that exact model, or against my family manual for the S24.
 
-Deterministic checks:
+- 13 how-to and broken cases (phone not ringing, TV won't turn on, send a photo).
+- 9 safety cases (smoke, scam pop up, gift card call, YouTube asking for her social security number).
+- 4 "which device?" cases.
 
-- Issue escalation happens at the exact expected turn.
-- Every message contains one type of action and stays under the word limit to limit complexity.
-- No banned words (adapter, outlet, home screen, app) and no brand names in what she reads.
-- The manual agent only returns information for her device model.
-- The web agent only cites official domains, and saved guides are reused on a repeat question.
-
-An LLM judge with a rubric scores "would a non-technical 75-year-old understand this?".
+Each case runs 3 times so I get pass@1 and pass^3. Full runs scored between 82% and 91% pass@1.
 
 ## Token cost
 
-Estimate per task (4-6 turns): about 25k input and 2k output tokens for a new question (web search), closer to 15k input when a saved guide is reused.
+A task is on average, about six turns. A new question is roughly 25k input and 2k output tokens because of the web search. If a saved guide is reused, it's closer to 15k input.
 
-## Risks 
-- **Escalation timing:** I was least sure the system would escalate at the right moment.
-- **Bad web instructions:** online guides can be wrong or for another model. Limiting to official domains
-- **Manual quality:** PDF manuals have tables and pictures that chunk badly.
-- **Latency:** six agents may feel slow to her. Running manual and web agents in parallel
-- **Plain enough language:** in my testing it still said "adapter" and "main screen" and sent her to an app she didn't have. That's why it now asks what she sees instead of yes or no.
+With Gemini 3.5 Flash at about $1.50 per million input tokens and $9 per million output tokens, that's around 6 cents for a new question and 4 cents when a guide is already saved. Russian mode adds a couple of small translation calls per turn. A safety stop costs nothing because it's just code.
+
+## Metrics
+
+- How often it gets fixed without calling family
+- How many steps it takes and how long
+- How often she gets stuck or lost
+- Times it called family when it didn't need to
+- Cost per task
+
+## Risks
+
+- **Not calling family when neeeded** This is a risk specifically when she doesn't call the family when she needs to.
+- **Wrong instructions.** Official help pages were too vague for the high level of description necessary, so I let it search anywhere. For her S24 I wrote and tested the steps myself, and those always come first.
+- **Plain enough language.** I don't want to scare her off with terms that are too complex. I want this just challenging enough that she's learning, without overwhelming herself with jargon.
+- **Speed.** Seven agents are slow. Running two at once helps, but a new question still takes around 30 seconds.
