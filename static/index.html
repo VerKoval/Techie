@@ -93,7 +93,7 @@
   .devices-strip span { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; }
   .devices-strip svg { width: 38px; height: 38px; }
   .examples-title { text-align: center; color: var(--soft); font-weight: 800; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; margin: 26px 0 10px; }
-  .examples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .examples { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .example { background: var(--card); border: 2px solid var(--line); padding: 16px; font-size: 18px; text-align: left; box-shadow: var(--shadow);
              display: flex; gap: 10px; align-items: flex-start; line-height: 1.3; font-weight: 700; }
   .example .e-ico { font-size: 26px; line-height: 1; }
@@ -365,6 +365,7 @@ const RU = {
   "Couldn't save: ": "Не удалось сохранить: ",
   "I couldn't reach Techie (": "Не удалось связаться с Techie (", "). Is the server running?": "). Сервер запущен?",
   "Thinking": "Думаю",
+  "YouTube is asking for my social security number": "YouTube просит мой номер социального страхования (social security)",
   "How do I see my photos?": "Как посмотреть мои фотографии?",
   "My phone makes no noise when people call": "Мой телефон не звонит, когда мне звонят",
   "I want to send a message to a friend": "Я хочу отправить сообщение подруге",
@@ -446,7 +447,7 @@ const FRIENDLY = {
   "Web agent:save_guide": "Saving these instructions for next time", "Simplifier:start": "Writing it simply",
   "Critic:rejected": "Making it clearer", "Listener:start": "Reading your message",
 };
-const EXAMPLES = [["🖼️", "How do I see my photos?"], ["🔔", "My phone makes no noise when people call"], ["💬", "I want to send a message to a friend"]];
+const EXAMPLES = [["🚨", "YouTube is asking for my social security number"], ["🖼️", "How do I see my photos?"], ["🔔", "My phone makes no noise when people call"], ["💬", "I want to send a message to a friend"]];
 
 if (location.protocol === "file:") $("file-banner").hidden = false;
 

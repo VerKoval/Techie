@@ -425,12 +425,69 @@ async def answer(session_id: str, worked: bool, note: str = "", on_event: Listen
     return s
 
 
+# ---------------------------------------------------------------- changing the subject
+
+SWITCH = re.compile(r"^\W*(?:ok(?:ay)?|so|oh|hmm|um)?[\s,.!]*(never ?mind|forget (?:it|that|about (?:it|that))|"
+                    r"actually|instead|something else|(?:a )?(?:different|another|new|other) (?:question|problem|thing|issue)|"
+                    r"change of plans?|stop that|let'?s do something else)\b[\s,.!:-]*", re.I)
+FRESH = re.compile(r"^\W*(how (?:do|can|would|should) i|why (?:does|is|isn'?t|won'?t|can'?t|doesn'?t|do|is there)|"
+                   r"what (?:do|should) i do|can you help|could you help|help me|i (?:want|need|would like) to|"
+                   r"is there a way|my (?:\w+ ){0,2}(?:won'?t|isn'?t|doesn'?t|is not|does not|stopped|keeps|has no|makes no))\b", re.I)
+POINTS_BACK = re.compile(r"\b(it|that|this|there|them|those|these|the button|the picture|the bar|the circle|the dots)\b", re.I)
+OTHER_KIND = {
+    "tv": re.compile(r"\b(tv|television|telly|remote)\b", re.I),
+    "phone": re.compile(r"\b(phone|cell|mobile|iphone|whatsapp|texts?)\b", re.I),
+    "tablet": re.compile(r"\b(tablet|ipad)\b", re.I),
+    "computer": re.compile(r"\b(computer|laptop|pc|mac|email)\b", re.I),
+    "router": re.compile(r"\b(router|wi-?fi|internet)\b", re.I),
+}
+PROBLEM = re.compile(r"\b(won'?t|isn'?t|doesn'?t|not|no|broken|stopped|how|help|want|need|can'?t|keeps)\b", re.I)
+
+
+def _new_topic(s: Session, text: str) -> str | None:
+    """In code: is she changing the subject? Returns the new question ("" if she only said
+    "never mind"), or None if she is still on this one. The Listener's new_problem is the backup."""
+    t = text.strip()
+    if m := SWITCH.match(t):
+        return t[m.end():].strip()
+    # A question about a different kind of device: "my TV won't turn on" during a phone problem.
+    mine = s.device_kind or ""
+    for kind, rx in OTHER_KIND.items():
+        if kind != mine and rx.search(t) and PROBLEM.search(t) and not (mine and OTHER_KIND.get(mine, re.compile("$^")).search(t)):
+            return t
+    # A fresh question that doesn't point back at the step ("how do I make a video call?",
+    # not "how do I find it?").
+    if FRESH.match(t) and not guardrails.WHERE.search(t) and not POINTS_BACK.search(t) and len(t.split()) >= 4:
+        return t
+    return None
+
+
+async def _switch(s: Session, new: str, on_event: Listener) -> Session:
+    s.log("Guardrail", "new topic", {"from": s.question, "to": new or "(stopped)"})
+    memory.add_history(s.user, {"problem": s.problem or s.question, "device": s.device_id,
+                                "outcome": "she changed the subject", "steps_tried": s.cursor})
+    s.status = "done"
+    if not new:
+        s.message = "Okay, we can stop there. What would you like help with?"
+        s.save()
+        return s
+    s.save()
+    return await ask(s.user, new, on_event)
+
+
 async def message(session_id: str, text: str, on_event: Listener = None) -> Session | None:
     """She typed what she sees (or anything else). The Listener works out which screen she is on,
     tells her, and the plan moves on, adapts, detours or stops."""
     s = _load(session_id, on_event)
     if s is None:
         return None
+    if s.status in ("needs_device", "active"):
+        new = _new_topic(s, text)
+        # A device name ("Samsung S24", "my old phone") is an answer to "which device?", not a new topic.
+        if new is not None and not (s.status == "needs_device" and new and not FRESH.match(new) and not SWITCH.match(text)):
+            danger, advice = guardrails.her_words(text)
+            if not danger:
+                return await _switch(s, new, on_event)
     if s.status == "needs_device":
         # Her answer to "which device is this?".
         choice = next((c for c in s.choices if text.strip().lower() in (c["id"].lower(), c["label"].lower())), None)
